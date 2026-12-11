@@ -1,0 +1,3378 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이세계 오파츠 상점 — 위키 &amp; 커뮤니티</title>
+  <meta name="description" content="이세계 오파츠 상점 작품 위키와 독자 커뮤니티. 위키 문서 편집, 게시판, 익명 댓글, 인기글 3D 랭킹 무대." />
+
+  <!--
+    ★ 공유 저장 설정 ★
+    아래 두 값을 Supabase 프로젝트 값으로 채우면 모든 방문자가 같은 위키·게시판을 봅니다.
+    (Supabase 대시보드 → Project Settings → API 의 Project URL / anon(또는 publishable) key)
+    비워 두면 지금처럼 "이 브라우저에만" 저장되는 체험 모드로 동작합니다.
+  -->
+  <script>
+    window.OOPARTS_CONFIG = {
+      supabaseUrl: '',
+      supabaseAnonKey: ''
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', '"Pretendard"', '"Inter"', '"Apple SD Gothic Neo"', '"Malgun Gothic"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', 'Georgia', 'serif']
+          },
+          colors: {
+            obsidian: {
+              950: '#0a0e18',
+              900: '#101625',
+              850: '#151d30',
+              800: '#1c263e',
+              700: '#273452'
+            },
+            brass: {
+              300: '#f5dc99',
+              400: '#e2ba61',
+              500: '#c99a3e',
+              600: '#a67a28'
+            },
+            parchment: {
+              50: '#faf7f0',
+              100: '#f3ede0',
+              200: '#e5dac3',
+              300: '#cfc0a1'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html:not(.dark) {
+      color-scheme: light;
+    }
+    body {
+      overflow-x: hidden;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+    /* 은은한 황동빛 조명 + 양피지 결 */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 480px at 12% -8%, rgba(201, 154, 62, 0.16), transparent 60%),
+        radial-gradient(700px 420px at 100% 10%, rgba(96, 120, 190, 0.10), transparent 60%),
+        radial-gradient(800px 500px at 50% 110%, rgba(201, 154, 62, 0.08), transparent 60%);
+    }
+    html:not(.dark) body::before {
+      background:
+        radial-gradient(900px 480px at 12% -8%, rgba(201, 154, 62, 0.20), transparent 60%),
+        radial-gradient(800px 500px at 100% 100%, rgba(166, 122, 40, 0.10), transparent 60%);
+    }
+    .font-display {
+      font-family: "Noto Serif KR", Georgia, serif;
+      letter-spacing: -0.01em;
+    }
+    :focus-visible {
+      outline: 2px solid #e2ba61;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    /* 모바일에서 입력칸 포커스 시 화면 확대 방지 */
+    @media (max-width: 639px) {
+      input[type="text"], textarea, select { font-size: 16px !important; }
+    }
+    .modal-panel { animation: modalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+    .ornament {
+      display: flex; align-items: center; gap: 10px; color: rgba(201, 154, 62, 0.7);
+    }
+    .ornament::before, .ornament::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201, 154, 62, 0.5), transparent);
+    }
+    .wiki-content { max-width: 74ch; }
+    .wiki-content h2, .wiki-content h3 { font-family: "Noto Serif KR", Georgia, serif; }
+    .sync-dot { width: 7px; height: 7px; border-radius: 9999px; display: inline-block; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* 3D Circular Stage Carousel */
+    .stage-viewport {
+      perspective: 1200px;
+      position: relative;
+      height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+    }
+    @media (max-width: 640px) {
+      .stage-viewport {
+        height: 340px;
+      }
+    }
+    .stage-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .stage-platform {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) rotateX(76deg);
+      width: min(860px, 94%);
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(201, 154, 62, 0.16) 0%, rgba(16, 22, 37, 0.85) 55%, rgba(10, 14, 24, 0.95) 100%);
+      border: 2px solid rgba(201, 154, 62, 0.48);
+      box-shadow:
+        0 0 0 8px rgba(201, 154, 62, 0.08),
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 0 36px rgba(201, 154, 62, 0.14);
+      pointer-events: none;
+    }
+    html:not(.dark) .stage-platform {
+      background: radial-gradient(ellipse at center, rgba(201, 154, 62, 0.22) 0%, rgba(235, 225, 204, 0.85) 58%, rgba(215, 200, 170, 0.95) 100%);
+      box-shadow:
+        0 0 0 8px rgba(201, 154, 62, 0.12),
+        0 16px 35px rgba(100, 80, 40, 0.22),
+        inset 0 0 30px rgba(201, 154, 62, 0.16);
+    }
+    .stage-platform::after {
+      content: '';
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 186, 97, 0.35);
+    }
+    .stage-card {
+      position: absolute;
+      width: 280px;
+      height: 310px;
+      border-radius: 1rem;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.55s ease;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      .stage-card {
+        width: 230px;
+        height: 270px;
+      }
+    }
+
+    /* Wiki Markup Styles */
+    .wiki-content h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 1.75rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid rgba(201, 154, 62, 0.35);
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .wiki-content h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+    }
+    .wiki-content h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 1rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+    }
+    .wiki-sec-num {
+      color: #c99a3e;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .wiki-sec-num:hover {
+      text-decoration: underline;
+    }
+    .wiki-content p {
+      margin-bottom: 0.75rem;
+      line-height: 1.75;
+    }
+    .wiki-content ul {
+      list-style-type: disc;
+      padding-left: 1.4rem;
+      margin-bottom: 0.85rem;
+    }
+    .wiki-content li {
+      margin-bottom: 0.3rem;
+      line-height: 1.65;
+    }
+    .wiki-content blockquote {
+      border-left: 3px solid #c99a3e;
+      padding: 0.65rem 1rem;
+      margin: 0.85rem 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: rgba(201, 154, 62, 0.08);
+      font-style: italic;
+    }
+    .wiki-link-exists {
+      color: #e2ba61;
+      text-decoration: underline;
+      text-decoration-color: rgba(226, 186, 97, 0.45);
+      text-underline-offset: 3px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    html:not(.dark) .wiki-link-exists {
+      color: #9a6b16;
+      text-decoration-color: rgba(154, 107, 22, 0.45);
+    }
+    .wiki-link-missing {
+      color: #f87171;
+      text-decoration: underline;
+      text-decoration-style: dashed;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    html:not(.dark) .wiki-link-missing {
+      color: #dc2626;
+    }
+    .wiki-ext-link {
+      color: #60a5fa;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    html:not(.dark) .wiki-ext-link {
+      color: #2563eb;
+    }
+    .wiki-footnote-ref {
+      font-size: 0.75rem;
+      vertical-align: super;
+      color: #e2ba61;
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 600;
+    }
+    html:not(.dark) .wiki-footnote-ref {
+      color: #a67a28;
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(201, 154, 62, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-parchment-50 text-slate-800 dark:bg-obsidian-950 dark:text-parchment-100 transition-colors duration-200 font-sans antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-parchment-200 dark:border-brass-500/20 bg-parchment-50/95 dark:bg-obsidian-900/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left group shrink-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brass-400 to-brass-600 text-obsidian-950 flex items-center justify-center shadow-md shadow-brass-500/20 group-hover:scale-105 transition-transform">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-parchment-50">이세계 오파츠 상점</div>
+          <div class="text-[11px] text-brass-600 dark:text-brass-400 hidden sm:flex items-center gap-1.5">
+            <span>위키 · 커뮤니티</span>
+            <span id="syncBadge" class="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400" title="저장 방식">
+              <span id="syncDot" class="sync-dot bg-slate-400"></span><span id="syncLabel">확인 중</span>
+            </span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-parchment-100 dark:bg-obsidian-850 p-1 rounded-xl border border-parchment-200 dark:border-obsidian-700" aria-label="주 메뉴">
+        <button type="button" data-nav-tab="home" class="nav-tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all">
+          <i data-lucide="flame" class="w-4 h-4"></i>
+          <span>홈 · 랭킹</span>
+        </button>
+        <button type="button" data-nav-tab="wiki" class="nav-tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>위키</span>
+        </button>
+        <button type="button" data-nav-tab="board" class="nav-tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold flex items-center gap-1.5 transition-all">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          <span>게시판</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2">
+        <!-- Global Search -->
+        <div class="relative hidden lg:block w-56">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="globalSearchInput" type="text" placeholder="위키·게시판 통합 검색..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg bg-white dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500 transition-colors" />
+          <div id="globalSearchResults" class="hidden absolute right-0 mt-2 w-80 max-h-96 overflow-y-auto scrollbar-thin rounded-xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-2xl p-2 z-50"></div>
+        </div>
+
+        <!-- Mobile Search Toggle -->
+        <button id="mobileSearchToggle" type="button" class="lg:hidden p-2 rounded-lg bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 transition-colors" aria-label="검색 열기">
+          <i data-lucide="search" class="w-4 h-4 text-brass-600 dark:text-brass-300"></i>
+        </button>
+
+        <!-- Identity Button -->
+        <button id="openProfileModalBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 transition-colors" title="작성자 닉네임 / 익명 설정">
+          <i data-lucide="user-circle" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+          <span id="headerIdentityLabel" class="max-w-[84px] truncate">익명 모드</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggleBtn" type="button" class="p-2 rounded-lg bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 transition-colors" title="라이트/다크 모드 전환" aria-label="테마 전환">
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-brass-300"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Row -->
+    <div id="mobileSearchRow" class="hidden lg:hidden border-t border-parchment-200 dark:border-obsidian-800 px-3 py-2 bg-parchment-50 dark:bg-obsidian-900">
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="mobileSearchInput" type="text" placeholder="위키·게시판 통합 검색..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-white dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+      </div>
+      <div id="mobileSearchResults" class="hidden mt-2 max-h-72 overflow-y-auto scrollbar-thin rounded-xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 p-2"></div>
+    </div>
+
+    <!-- Mobile Tabs -->
+    <div class="md:hidden border-t border-parchment-200 dark:border-obsidian-800 px-3 py-1.5 flex items-center gap-1 bg-parchment-50 dark:bg-obsidian-900">
+      <button type="button" data-nav-tab="home" class="nav-tab-btn flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all">
+        <i data-lucide="flame" class="w-3.5 h-3.5"></i>
+        <span>홈 · 랭킹</span>
+      </button>
+      <button type="button" data-nav-tab="wiki" class="nav-tab-btn flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span>위키</span>
+      </button>
+      <button type="button" data-nav-tab="board" class="nav-tab-btn flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all">
+        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+        <span>게시판</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Storage Mode Notice -->
+    <div id="storageNotice" class="hidden mb-5 px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-start gap-2 border"></div>
+
+    <!-- ==================== TAB 1: HOME (3D CIRCULAR STAGE) ==================== -->
+    <section id="view-home" class="space-y-8">
+      <!-- 3D Circular Stage Carousel Showcase -->
+      <div id="carouselShowcaseWrap" class="rounded-3xl p-4 sm:p-6 bg-gradient-to-b from-parchment-100/90 to-parchment-50 dark:from-obsidian-900 dark:to-obsidian-950 border border-parchment-200 dark:border-brass-500/25 shadow-xl relative overflow-hidden">
+        <!-- Header Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 relative z-10">
+          <div class="flex items-center gap-2">
+            <i data-lucide="trophy" class="w-5 h-5 text-brass-500"></i>
+            <h1 class="font-display text-lg sm:text-xl font-bold">이번 주 진열대</h1>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-brass-500/15 text-brass-600 dark:text-brass-300 font-bold">좋아요순</span>
+            <span id="homeStats" class="hidden sm:inline text-[11px] text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="stageAutoPlayBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-obsidian-800 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500 flex items-center gap-1 transition-colors" title="자동 회전 켜기/끄기">
+              <i data-lucide="pause" class="w-3.5 h-3.5 text-brass-500"></i>
+              <span id="stageAutoPlayLabel">자동 회전</span>
+            </button>
+            <button id="heroNewPostBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 flex items-center gap-1 transition-colors">
+              <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+              <span>글쓰기</span>
+            </button>
+            <button id="heroNewWikiBtn" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white/80 dark:bg-obsidian-800 hover:bg-parchment-200 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 flex items-center gap-1 transition-colors">
+              <i data-lucide="file-plus-2" class="w-3.5 h-3.5 text-brass-500"></i>
+              <span>위키 작성</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D Stage Viewport -->
+        <div class="stage-viewport" id="stageViewport">
+          <div class="stage-platform"></div>
+          <div class="stage-track" id="stageTrack"></div>
+
+          <!-- Left / Right Controls -->
+          <button id="stagePrevBtn" type="button" aria-label="이전 인기글" class="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 dark:bg-obsidian-900/90 hover:bg-brass-500 hover:text-obsidian-950 text-brass-600 dark:text-brass-300 border border-brass-500/50 shadow-lg flex items-center justify-center transition-all">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <button id="stageNextBtn" type="button" aria-label="다음 인기글" class="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/90 dark:bg-obsidian-900/90 hover:bg-brass-500 hover:text-obsidian-950 text-brass-600 dark:text-brass-300 border border-brass-500/50 shadow-lg flex items-center justify-center transition-all">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Pagination Dots -->
+        <div id="stageDots" class="flex items-center justify-center gap-2 mt-1 relative z-10"></div>
+      </div>
+
+      <!-- Lower Clean Two-Column Area -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Recent Posts / Ranking Slots -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="layout-grid" class="w-4 h-4 text-brass-500"></i>
+              <span>게시글 모아보기</span>
+            </h2>
+            <button id="homeGoBoardBtn" type="button" class="text-xs font-semibold text-brass-600 dark:text-brass-400 hover:underline flex items-center gap-1">
+              <span>게시판으로 이동</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="homePostsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Wiki Entries Slots -->
+        <div class="lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="book-marked" class="w-4 h-4 text-brass-500"></i>
+              <span>위키 문서 아카이브</span>
+            </h2>
+            <button id="homeGoWikiBtn" type="button" class="text-xs font-semibold text-brass-600 dark:text-brass-400 hover:underline flex items-center gap-1">
+              <span>위키 전체보기</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="homeWikiGrid" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: WIKI ==================== -->
+    <section id="view-wiki" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Wiki Sidebar -->
+        <aside class="lg:col-span-3 space-y-4">
+          <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-base flex items-center gap-1.5">
+                <i data-lucide="library" class="w-4 h-4 text-brass-500"></i>
+                <span>위키 문서 목록</span>
+              </h2>
+              <button id="wikiNewDocBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 flex items-center gap-1 transition-colors">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>새 문서</span>
+              </button>
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="wikiSearchInput" type="text" placeholder="문서 제목·분류 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+            </div>
+
+            <div id="wikiCategoryFilters" class="flex flex-wrap gap-1.5"></div>
+            <div id="wikiDocList" class="space-y-1 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
+          </div>
+
+          <!-- Quick Syntax Cheat Sheet -->
+          <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 shadow-sm space-y-2 text-xs">
+            <div class="font-bold text-brass-600 dark:text-brass-400 flex items-center gap-1.5">
+              <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+              <span>위키 문법 가이드</span>
+            </div>
+            <div class="space-y-1 text-slate-600 dark:text-parchment-200/80">
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">== 제목 ==</code> → 1. 소번호 자동 부여</div>
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">=== 소제목 ===</code> → 1.1. 하위 번호</div>
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">[[문서명]]</code> → 내부 위키 하이퍼링크</div>
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">[[문서명|표시글]]</code> → 별칭 링크</div>
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">[링크](https://...)</code> → 외부 링크</div>
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">[* 각주내용]</code> → 자동 각주 &amp; 팝업</div>
+              <div><code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">~~취소선~~</code> / <code class="px-1 py-0.5 rounded bg-parchment-100 dark:bg-obsidian-800">**굵게**</code></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Wiki Document Viewer / Empty State / Editor -->
+        <div class="lg:col-span-9">
+          <!-- Empty State when no wiki docs exist -->
+          <div id="wikiEmptyCard" class="hidden rounded-2xl p-10 sm:p-14 text-center bg-white dark:bg-obsidian-900 border-2 border-dashed border-parchment-300 dark:border-obsidian-700 space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-brass-500/15 text-brass-500 flex items-center justify-center">
+              <i data-lucide="book-plus" class="w-7 h-7"></i>
+            </div>
+            <div class="space-y-1">
+              <h2 class="text-lg font-bold">아직 작성된 위키 문서가 없습니다</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">첫 위키 문서를 만들어 소번호 목차, 하이퍼링크, 이미지와 함께 세계관을 채워보세요.</p>
+            </div>
+            <button id="wikiEmptyCreateBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>첫 위키 문서 만들기</span>
+            </button>
+          </div>
+
+          <!-- Viewer Container -->
+          <article id="wikiViewerCard" class="hidden rounded-2xl p-5 sm:p-7 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 shadow-sm space-y-5">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-parchment-200 dark:border-obsidian-700 pb-4">
+              <div class="space-y-2">
+                <div id="wikiViewCategories" class="flex flex-wrap gap-1.5"></div>
+                <h1 id="wikiViewTitle" class="font-display text-3xl sm:text-4xl font-bold leading-tight"></h1>
+                <div id="wikiViewMeta" class="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-3"></div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="wikiLikeBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5">
+                  <i data-lucide="heart" class="w-3.5 h-3.5"></i>
+                  <span id="wikiLikeCount">0</span>
+                </button>
+                <button id="wikiEditBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                  <span>편집</span>
+                </button>
+                <button id="wikiHistoryBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                  <span>이력</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Attached Cover Image (if present) -->
+            <div id="wikiViewImageWrap" class="hidden rounded-xl overflow-hidden border border-parchment-200 dark:border-obsidian-700 max-h-80 flex items-center justify-center bg-obsidian-950/40">
+              <img id="wikiViewImage" src="" alt="위키 대표 이미지" class="max-h-80 w-full object-contain" />
+            </div>
+
+            <!-- Infobox + TOC Top Row -->
+            <div id="wikiTopMetaArea" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+              <div id="wikiTocBox" class="md:col-span-6 rounded-xl p-4 bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 text-sm"></div>
+              <div id="wikiInfoboxContainer" class="md:col-span-6 hidden"></div>
+            </div>
+
+            <!-- Rendered Body -->
+            <div id="wikiViewBody" class="wiki-content text-[15px]"></div>
+
+            <!-- Footnotes List -->
+            <div id="wikiFootnotesBox" class="hidden pt-4 border-t border-parchment-200 dark:border-obsidian-700 space-y-1.5 text-xs text-slate-600 dark:text-slate-300"></div>
+
+            <!-- Backlinks -->
+            <div id="wikiBacklinksBox" class="pt-4 border-t border-parchment-200 dark:border-obsidian-700">
+              <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
+                <i data-lucide="link-2" class="w-3.5 h-3.5 text-brass-500"></i>
+                <span>이 문서를 가리키는 문서 (역링크)</span>
+              </div>
+              <div id="wikiBacklinksList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </article>
+
+          <!-- Editor Container -->
+          <div id="wikiEditorCard" class="hidden rounded-2xl p-5 sm:p-6 bg-white dark:bg-obsidian-900 border border-brass-500/40 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b border-parchment-200 dark:border-obsidian-700 pb-3">
+              <h2 id="wikiEditorHeading" class="text-lg font-bold flex items-center gap-2">
+                <i data-lucide="file-edit" class="w-5 h-5 text-brass-500"></i>
+                <span>문서 편집</span>
+              </h2>
+              <div class="flex items-center gap-2">
+                <button id="wikiTogglePreviewBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700">미리보기 켜기</button>
+                <button id="wikiCancelEditBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-parchment-100">취소</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label for="wikiEditTitleInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">문서 제목</label>
+                <input id="wikiEditTitleInput" type="text" placeholder="문서 제목을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+              </div>
+              <div>
+                <label for="wikiEditCategoryInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">분류 (쉼표로 구분)</label>
+                <input id="wikiEditCategoryInput" type="text" placeholder="오파츠, 인물, 장소" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+              </div>
+            </div>
+
+            <!-- Wiki Image Attachment -->
+            <div class="p-3 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <i data-lucide="image" class="w-3.5 h-3.5 text-brass-500"></i>
+                  <span>문서 이미지 첨부 (선택)</span>
+                </span>
+                <div class="flex items-center gap-2">
+                  <label class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brass-500/20 hover:bg-brass-500/30 text-brass-700 dark:text-brass-300 cursor-pointer transition-colors">
+                    <span>파일 선택</span>
+                    <input id="wikiImageFileInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="wikiClearImageBtn" type="button" class="hidden px-2 py-1 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10">이미지 제거</button>
+                </div>
+              </div>
+              <input id="wikiImageUrlInput" type="text" placeholder="또는 이미지 URL(https://...) 붙여넣기" class="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+              <div id="wikiImagePreviewWrap" class="hidden pt-1">
+                <img id="wikiImagePreview" src="" alt="첨부 미리보기" class="h-28 rounded-lg object-cover border border-brass-500/30" />
+              </div>
+            </div>
+
+            <!-- Formatting Toolbar -->
+            <div class="flex flex-wrap items-center gap-1.5 p-2 rounded-xl bg-parchment-100 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700">
+              <button type="button" data-wiki-insert="h2" class="px-2 py-1 rounded text-xs font-bold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700" title="대제목 (1.)">1. 대제목</button>
+              <button type="button" data-wiki-insert="h3" class="px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700" title="소제목 (1.1.)">1.1. 소제목</button>
+              <button type="button" data-wiki-insert="h4" class="px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700" title="세부항목 (1.1.1.)">1.1.1. 세부</button>
+              <span class="w-px h-4 bg-parchment-300 dark:bg-obsidian-700 mx-0.5"></span>
+              <button type="button" data-wiki-insert="wikilink" class="px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700 text-brass-600 dark:text-brass-300">[[위키링크]]</button>
+              <button type="button" data-wiki-insert="extlink" class="px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700">외부링크</button>
+              <button type="button" data-wiki-insert="footnote" class="px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700">[* 각주]</button>
+              <button type="button" data-wiki-insert="infobox" class="px-2 py-1 rounded text-xs font-semibold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700">정보상자</button>
+              <span class="w-px h-4 bg-parchment-300 dark:bg-obsidian-700 mx-0.5"></span>
+              <button type="button" data-wiki-insert="bold" class="px-2 py-1 rounded text-xs font-bold bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700">B</button>
+              <button type="button" data-wiki-insert="strike" class="px-2 py-1 rounded text-xs line-through bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700">S</button>
+              <button type="button" data-wiki-insert="quote" class="px-2 py-1 rounded text-xs bg-white dark:bg-obsidian-800 hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700">인용</button>
+            </div>
+
+            <!-- Textarea + Live Preview -->
+            <div id="wikiEditorGrid" class="grid grid-cols-1 gap-4">
+              <textarea id="wikiEditBodyInput" rows="14" placeholder="위키 문법으로 문서를 작성하세요..." class="w-full p-3.5 text-sm font-mono leading-relaxed rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500 scrollbar-thin"></textarea>
+              <div id="wikiPreviewPane" class="hidden p-4 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 max-h-[380px] overflow-y-auto scrollbar-thin">
+                <div class="text-xs font-bold text-brass-600 dark:text-brass-400 mb-2">실시간 미리보기</div>
+                <div id="wikiPreviewContent" class="wiki-content text-sm"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+              <input id="wikiEditSummaryInput" type="text" placeholder="편집 요약 입력 (선택)" class="flex-1 px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+              <button id="wikiSaveBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 flex items-center justify-center gap-1.5 shadow-md shadow-brass-500/20 transition-colors">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span>문서 저장</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: BOARD ==================== -->
+    <section id="view-board" class="hidden space-y-5">
+      <!-- Board List View -->
+      <div id="boardListView" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold flex items-center gap-2">
+              <i data-lucide="messages-square" class="w-5 h-5 text-brass-500"></i>
+              <span>자유 게시판</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">좋아요를 받은 글은 홈 화면 3D 원형 무대에 이미지·제목과 함께 로테이션됩니다.</p>
+          </div>
+          <button id="boardNewPostBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 flex items-center justify-center gap-1.5 shadow-md shadow-brass-500/20 transition-colors shrink-0">
+            <i data-lucide="pen-line" class="w-4 h-4"></i>
+            <span>새 글 작성</span>
+          </button>
+        </div>
+
+        <!-- Filters & Sort Bar -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 p-3.5 rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
+          <div id="boardCategoryPills" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 md:w-48">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="boardSearchInput" type="text" placeholder="게시글 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+            </div>
+            <select id="boardSortSelect" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500">
+              <option value="likes">좋아요순</option>
+              <option value="latest">최신순</option>
+              <option value="comments">댓글순</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Post List -->
+        <div id="boardPostList" class="space-y-3"></div>
+      </div>
+
+      <!-- Board Post Detail View -->
+      <div id="boardDetailView" class="hidden space-y-5">
+        <button id="boardBackToListBtn" type="button" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brass-600 dark:text-brass-400 hover:underline">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>게시판 목록으로</span>
+        </button>
+
+        <article id="boardDetailArticle" class="rounded-2xl p-5 sm:p-7 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 shadow-sm space-y-5"></article>
+
+        <!-- Comments Section -->
+        <div class="rounded-2xl p-5 sm:p-6 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 shadow-sm space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-base flex items-center gap-2">
+              <i data-lucide="message-circle" class="w-4 h-4 text-brass-500"></i>
+              <span>댓글 및 대댓글</span>
+              <span id="detailCommentTotal" class="text-xs px-2 py-0.5 rounded-full bg-brass-500/15 text-brass-600 dark:text-brass-300 font-bold">0</span>
+            </h3>
+          </div>
+
+          <!-- Top-level Comment Composer -->
+          <div class="p-4 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-lg p-0.5 bg-parchment-200/70 dark:bg-obsidian-900 border border-parchment-300/60 dark:border-obsidian-700 text-xs font-semibold">
+                <button type="button" id="commentModeAnonBtn" class="px-3 py-1 rounded-md transition-all">익명 (자동 번호)</button>
+                <button type="button" id="commentModeNickBtn" class="px-3 py-1 rounded-md transition-all">닉네임 설정</button>
+              </div>
+              <div id="commentNickInputWrap" class="hidden flex items-center gap-1.5">
+                <input id="commentNickInput" type="text" maxlength="16" placeholder="닉네임 입력..." class="px-2.5 py-1 text-xs rounded-lg bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500 w-36" />
+              </div>
+              <label id="commentNewAnonWrap" class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+                <input id="commentNewAnonCheckbox" type="checkbox" class="rounded accent-brass-500" />
+                <span>새 익명 번호 발급</span>
+              </label>
+            </div>
+            <textarea id="commentBodyInput" rows="3" placeholder="댓글을 입력하세요... (익명 번호 또는 원하는 닉네임으로 작성 가능)" class="w-full p-3 text-sm rounded-xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500"></textarea>
+            <div class="flex justify-end">
+              <button id="submitCommentBtn" type="button" class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 transition-colors">댓글 등록</button>
+            </div>
+          </div>
+
+          <!-- Comments Thread List -->
+          <div id="commentsThreadList" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 pb-10 pt-4">
+    <div class="ornament text-xs mb-3"><i data-lucide="compass" class="w-3.5 h-3.5"></i></div>
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+      <span>이세계 오파츠 상점 · 독자가 함께 만드는 작품 위키</span>
+      <span id="footerStorageText"></span>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- New Post Modal (with Image Upload!) -->
+  <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-2xl p-5 sm:p-6 space-y-4 modal-panel my-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <i data-lucide="pen-line" class="w-5 h-5 text-brass-500"></i>
+          <span>새 게시글 작성</span>
+        </h3>
+        <button type="button" data-close-modal="newPostModal" class="p-1 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="newPostCategory" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">카테고리</label>
+            <select id="newPostCategory" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500">
+              <option value="자유">자유</option>
+              <option value="오파츠 제보">오파츠 제보</option>
+              <option value="공략/추리">공략/추리</option>
+              <option value="팬아트/창작">팬아트/창작</option>
+              <option value="건의">건의</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">작성자 표시</label>
+            <div class="flex gap-1.5">
+              <button type="button" id="postAuthorAnonBtn" class="flex-1 py-2 rounded-xl text-xs font-bold border transition-colors">익명</button>
+              <button type="button" id="postAuthorNickBtn" class="flex-1 py-2 rounded-xl text-xs font-bold border transition-colors">닉네임</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="postAuthorNickWrap" class="hidden">
+          <label for="newPostNickInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">닉네임</label>
+          <input id="newPostNickInput" type="text" maxlength="16" placeholder="사용할 닉네임을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+        </div>
+
+        <div>
+          <label for="newPostTitle" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">제목</label>
+          <input id="newPostTitle" type="text" placeholder="제목을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+        </div>
+
+        <!-- Post Image Attachment -->
+        <div class="p-3 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-brass-500"></i>
+              <span>이미지 첨부 (홈 3D 무대에 표시)</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <label class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brass-500/20 hover:bg-brass-500/30 text-brass-700 dark:text-brass-300 cursor-pointer transition-colors">
+                <span>파일 업로드</span>
+                <input id="newPostImageFile" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="clearPostImageBtn" type="button" class="hidden px-2 py-1 rounded-lg text-xs text-rose-500 hover:bg-rose-500/10">제거</button>
+            </div>
+          </div>
+          <input id="newPostImageUrl" type="text" placeholder="또는 이미지 URL(https://...) 입력" class="w-full px-3 py-1.5 text-xs rounded-lg bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+          <div id="newPostImagePreviewWrap" class="hidden pt-1">
+            <img id="newPostImagePreview" src="" alt="게시글 이미지 미리보기" class="h-28 w-full rounded-lg object-cover border border-brass-500/30" />
+          </div>
+        </div>
+
+        <div>
+          <label for="newPostBody" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">내용</label>
+          <textarea id="newPostBody" rows="5" placeholder="내용을 입력하세요..." class="w-full p-3 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500"></textarea>
+        </div>
+
+        <!-- Poll Builder -->
+        <div class="p-3 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 space-y-2.5">
+          <label class="flex items-center justify-between gap-2 cursor-pointer select-none">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <i data-lucide="vote" class="w-3.5 h-3.5 text-brass-500"></i>
+              <span>투표 추가</span>
+            </span>
+            <input id="newPostPollToggle" type="checkbox" class="w-4 h-4 accent-brass-500" />
+          </label>
+          <div id="newPostPollFields" class="hidden space-y-2">
+            <input id="newPostPollQuestion" type="text" maxlength="100" placeholder="질문 (예: 나침반이 가리키는 건 무엇일까?)" class="w-full px-3 py-2 text-sm rounded-lg bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+            <div id="newPostPollOptions" class="space-y-1.5"></div>
+            <button id="newPostPollAddOpt" type="button" class="text-xs font-semibold text-brass-600 dark:text-brass-300 hover:underline flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i><span>선택지 추가 (최대 6개)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-close-modal="newPostModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 hover:bg-parchment-100 dark:hover:bg-obsidian-800">취소</button>
+        <button id="submitNewPostBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 transition-colors">게시하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wiki Revision History Modal -->
+  <div id="wikiHistoryModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-2xl p-5 sm:p-6 space-y-4 modal-panel">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-brass-500"></i>
+          <span>편집 이력 &amp; 버전 복구</span>
+        </h3>
+        <button type="button" data-close-modal="wikiHistoryModal" class="p-1 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="wikiHistoryList" class="space-y-2.5 max-h-80 overflow-y-auto scrollbar-thin pr-1"></div>
+    </div>
+  </div>
+
+  <!-- Missing Wiki Doc Prompt Modal -->
+  <div id="missingWikiModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-2xl p-5 sm:p-6 space-y-4 modal-panel">
+      <div class="flex items-center gap-2 text-brass-500 font-bold text-base">
+        <i data-lucide="file-question" class="w-5 h-5"></i>
+        <span>아직 작성되지 않은 위키 문서</span>
+      </div>
+      <p id="missingWikiText" class="text-sm text-slate-600 dark:text-parchment-200 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="missingWikiModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 hover:bg-parchment-100 dark:hover:bg-obsidian-800">닫기</button>
+        <button id="confirmCreateMissingWikiBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950">지금 문서 만들기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile / Identity Modal -->
+  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-2xl p-5 sm:p-6 space-y-4 modal-panel">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+          <i data-lucide="user-cog" class="w-5 h-5 text-brass-500"></i>
+          <span>기본 작성자 설정</span>
+        </h3>
+        <button type="button" data-close-modal="profileModal" class="p-1 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <p class="text-xs text-slate-500 dark:text-slate-400">위키 편집과 게시판 댓글에 기본으로 사용할 신원을 설정합니다. 댓글 작성 시에도 언제든 익명/닉네임을 바꿀 수 있습니다.</p>
+        <div class="flex gap-2">
+          <button type="button" id="profileModeAnonBtn" class="flex-1 py-2 rounded-xl text-xs font-bold border transition-colors">익명 모드</button>
+          <button type="button" id="profileModeNickBtn" class="flex-1 py-2 rounded-xl text-xs font-bold border transition-colors">닉네임 사용</button>
+        </div>
+        <div>
+          <label for="profileNicknameInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">내 닉네임</label>
+          <input id="profileNicknameInput" type="text" maxlength="16" placeholder="사용할 닉네임을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t border-parchment-200 dark:border-obsidian-700">
+        <button id="resetDemoDataBtn" type="button" class="text-xs text-rose-500 hover:underline font-medium">모든 데이터 초기화</button>
+        <button id="saveProfileBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footnote Popover -->
+  <div id="footnotePopover" class="hidden fixed z-50 max-w-xs p-3 rounded-xl bg-obsidian-900 text-parchment-100 border border-brass-400/50 shadow-2xl text-xs leading-relaxed">
+    <div class="flex items-center justify-between gap-2 mb-1">
+      <span id="footnotePopoverTitle" class="font-bold text-brass-300"></span>
+      <button id="closeFootnotePopoverBtn" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+    </div>
+    <div id="footnotePopoverBody"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-obsidian-900 dark:bg-brass-500 text-parchment-50 dark:text-obsidian-950 text-sm font-semibold shadow-2xl border border-brass-500/40 flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'isekai_ooparts_shop_v2';
+
+      function getInitialData() {
+        return {
+          user: {
+            mode: 'anon',
+            nickname: '',
+            sessionId: 'u_' + Math.random().toString(36).slice(2, 9)
+          },
+          theme: 'dark',
+          likedPosts: {},
+          likedComments: {},
+          likedWikis: {},
+          myVotes: {},
+          wikis: [],
+          posts: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.wikis) && Array.isArray(parsed.posts)) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return getInitialData();
+      }
+
+      // 공유 모드에서는 위키·게시글을 서버에 두고, 브라우저에는 개인 설정(테마·닉네임·좋아요 표시)만 남깁니다.
+      function saveState() {
+        try {
+          const toSave = SHARED ? Object.assign({}, state, { wikis: [], posts: [] }) : state;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (e) {}
+      }
+
+      const CFG = window.OOPARTS_CONFIG || {};
+      const SHARED = !!(CFG.supabaseUrl && CFG.supabaseAnonKey);
+      let sb = null;
+      let syncStatus = SHARED ? 'loading' : 'local'; // local | loading | ok | error
+      let lastSyncHash = '';
+
+      let state = loadState();
+      if (SHARED) { state.wikis = []; state.posts = []; }
+      // 예전 저장 데이터 호환: 버전 번호 보정
+      state.wikis.forEach((w) => {
+        if (!w.revision) w.revision = (w.history ? w.history.length : 0) + 1;
+      });
+
+      // ==================== STORAGE (Supabase 또는 이 브라우저) ====================
+      function fmtTs(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d)) return String(iso);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function newId(prefix) {
+        return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      function setSyncStatus(st) {
+        syncStatus = st;
+        const dot = document.getElementById('syncDot');
+        const label = document.getElementById('syncLabel');
+        const notice = document.getElementById('storageNotice');
+        const foot = document.getElementById('footerStorageText');
+        const map = {
+          local: ['bg-amber-400', '체험 모드', '이 브라우저에만 저장'],
+          loading: ['bg-sky-400 animate-pulse', '연결 중', '공유 서버에 연결 중…'],
+          ok: ['bg-emerald-400', '공유 저장', '모든 방문자와 공유 저장'],
+          error: ['bg-rose-500', '연결 오류', '공유 서버 연결 실패']
+        };
+        const [cls, short, long] = map[st];
+        dot.className = 'sync-dot ' + cls;
+        label.textContent = short;
+        foot.textContent = '저장 방식: ' + long;
+
+        if (st === 'local') {
+          notice.className = 'mb-5 px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-start gap-2 border bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-200';
+          notice.innerHTML = '<i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i><span><b>체험 모드</b> — 지금 쓰는 글과 문서는 이 브라우저에만 저장되어 다른 사람에게 보이지 않습니다. 사이트 운영자가 공유 저장소를 연결하면 모두가 함께 쓸 수 있습니다.</span>';
+          notice.dataset.dismissable = 'true';
+        } else if (st === 'error') {
+          notice.className = 'mb-5 px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-start gap-2 border bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-200';
+          notice.innerHTML = '<i data-lucide="wifi-off" class="w-4 h-4 shrink-0 mt-0.5"></i><span><b>공유 서버에 연결하지 못했습니다.</b> 잠시 후 새로고침해 주세요. 연결되기 전에는 글이 저장되지 않습니다.</span>';
+        } else {
+          notice.className = 'hidden';
+          notice.innerHTML = '';
+        }
+        refreshIcons();
+      }
+
+      function mapWikiRow(r) {
+        return {
+          id: r.id,
+          title: r.title,
+          categories: r.categories && r.categories.length ? r.categories : ['기타'],
+          body: r.body,
+          image: r.image || '',
+          likes: r.likes || 0,
+          lastEditor: r.last_editor || '익명',
+          editSummary: r.edit_summary || '',
+          revision: r.revision || 1,
+          updatedAt: fmtTs(r.updated_at)
+        };
+      }
+
+      function mapCommentRow(r) {
+        return {
+          id: r.id,
+          author: r.author,
+          isAnon: r.is_anon,
+          body: r.body,
+          likes: r.likes || 0,
+          createdAt: fmtTs(r.created_at),
+          replies: []
+        };
+      }
+
+      async function fetchAllRemote() {
+        const [w, p, c, v] = await Promise.all([
+          sb.from('wikis').select('id,title,categories,body,image,likes,last_editor,edit_summary,revision,updated_at').order('updated_at', { ascending: false }).limit(1000),
+          sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,created_at').order('created_at', { ascending: false }).limit(1000),
+          sb.from('comments').select('id,post_id,parent_id,author,is_anon,body,likes,created_at').order('created_at', { ascending: true }).limit(5000),
+          sb.rpc('poll_counts')
+        ]);
+        if (w.error) throw w.error;
+        if (p.error) throw p.error;
+        if (c.error) throw c.error;
+        const voteRows = v.error ? [] : (v.data || []);
+
+        const okId = (r) => typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(r.id);
+        w.data = w.data.filter(okId);
+        p.data = p.data.filter(okId);
+        c.data = c.data.filter(okId);
+        const posts = p.data.map((r) => ({
+          id: r.id,
+          category: r.category,
+          title: r.title,
+          body: r.body,
+          image: r.image || '',
+          author: r.author,
+          isAnon: r.is_anon,
+          likes: r.likes || 0,
+          createdAt: fmtTs(r.created_at),
+          poll: normalizePoll(r.poll),
+          pollCounts: [],
+          comments: []
+        }));
+        const postById = new Map(posts.map((x) => [x.id, x]));
+        voteRows.forEach((r) => {
+          const post = postById.get(r.post_id);
+          if (post && post.poll && r.option_idx >= 0 && r.option_idx < post.poll.options.length) {
+            post.pollCounts[r.option_idx] = Number(r.n) || 0;
+          }
+        });
+        const topById = new Map();
+        c.data.filter((r) => !r.parent_id).forEach((r) => {
+          const post = postById.get(r.post_id);
+          if (!post) return;
+          const cm = mapCommentRow(r);
+          post.comments.push(cm);
+          topById.set(r.id, cm);
+        });
+        c.data.filter((r) => r.parent_id).forEach((r) => {
+          const parent = topById.get(r.parent_id);
+          if (parent) {
+            const rep = mapCommentRow(r);
+            delete rep.replies;
+            parent.replies.push(rep);
+          }
+        });
+
+        const hash = JSON.stringify([w.data, p.data, c.data, voteRows]);
+        const changed = hash !== lastSyncHash;
+        lastSyncHash = hash;
+        state.wikis = w.data.map(mapWikiRow);
+        state.posts = posts;
+        return changed;
+      }
+
+      async function initStorage() {
+        if (!SHARED) {
+          setSyncStatus('local');
+          return;
+        }
+        setSyncStatus('loading');
+        try {
+          if (!window.supabase) {
+            await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js');
+          }
+          sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {
+            auth: { persistSession: false, autoRefreshToken: false }
+          });
+          await fetchAllRemote();
+          setSyncStatus('ok');
+        } catch (err) {
+          console.error('[오파츠 상점] 공유 저장소 연결 실패:', err);
+          setSyncStatus('error');
+        }
+        if (!currentWikiId && state.wikis[0]) currentWikiId = state.wikis[0].id;
+        rerenderCurrent();
+        // 다른 사람이 쓴 글을 주기적으로 반영 (입력 중일 때는 건너뜀)
+        setInterval(() => backgroundRefresh(), 25000);
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) backgroundRefresh();
+        });
+      }
+
+      function userIsTyping() {
+        const a = document.activeElement;
+        return !!(a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type === 'text')));
+      }
+
+      async function backgroundRefresh(force) {
+        if (!SHARED || !sb || document.hidden) return;
+        if (!force && (userIsTyping() || wikiEditingMode || activeReplyCommentId)) return;
+        try {
+          const changed = await fetchAllRemote();
+          if (syncStatus !== 'ok') setSyncStatus('ok');
+          if (changed || force) rerenderCurrent();
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('error');
+        }
+      }
+
+      function rerenderCurrent() {
+        if (currentTab === 'home') renderHome();
+        if (currentTab === 'wiki') renderWikiSidebarAndDoc();
+        if (currentTab === 'board') {
+          if (currentPostId) renderBoardDetail();
+          else renderBoardList();
+        }
+      }
+
+      function reportWriteError(err, fallbackMsg) {
+        console.error(err);
+        const msg = err && (err.code === '23505' || /duplicate/i.test(err.message || ''))
+          ? '같은 제목의 문서가 이미 있습니다.'
+          : fallbackMsg || '저장하지 못했습니다. 잠시 후 다시 시도해주세요.';
+        showToast(msg, true);
+      }
+
+      // --- 쓰기 작업: 공유 모드면 서버로, 체험 모드면 이 브라우저로 ---
+      const store = {
+        async bumpLikes(kind, id, delta) {
+          if (!SHARED) return null;
+          const { data, error } = await sb.rpc('bump_likes', { p_kind: kind, p_id: id, p_delta: delta });
+          if (error) throw error;
+          return typeof data === 'number' ? data : null;
+        },
+        async createWiki(doc) {
+          if (!SHARED) return;
+          const { error } = await sb.from('wikis').insert({
+            id: doc.id,
+            title: doc.title,
+            categories: doc.categories,
+            body: doc.body,
+            image: doc.image || '',
+            last_editor: doc.lastEditor,
+            edit_summary: doc.editSummary || ''
+          });
+          if (error) throw error;
+        },
+        // revision 이 일치할 때만 저장 → 다른 사람이 먼저 고쳤으면 덮어쓰지 않음
+        async updateWiki(id, baseRevision, fields) {
+          if (!SHARED) return { ok: true };
+          const { data, error } = await sb.from('wikis').update(fields).eq('id', id).eq('revision', baseRevision).select('revision,updated_at');
+          if (error) throw error;
+          if (!data || data.length === 0) return { ok: false };
+          return { ok: true, revision: data[0].revision, updatedAt: fmtTs(data[0].updated_at) };
+        },
+        async loadHistory(doc) {
+          if (!SHARED) {
+            return (doc.history || []).map((h) => ({
+              version: h.version, editor: h.editor, summary: h.summary, timestamp: h.timestamp, body: h.body, title: h.title || doc.title
+            }));
+          }
+          const { data, error } = await sb.from('wiki_history').select('version,title,body,editor,summary,saved_at').eq('wiki_id', doc.id).order('version', { ascending: true }).limit(200);
+          if (error) throw error;
+          return data.map((h) => ({ version: h.version, editor: h.editor, summary: h.summary, timestamp: fmtTs(h.saved_at), body: h.body, title: h.title }));
+        },
+        async createPost(post) {
+          if (!SHARED) return;
+          const { error } = await sb.from('posts').insert({
+            id: post.id,
+            category: post.category,
+            title: post.title,
+            body: post.body,
+            image: post.image || '',
+            author: post.author,
+            is_anon: post.isAnon,
+            author_session: state.user.sessionId,
+            poll: post.poll || null
+          });
+          if (error) throw error;
+        },
+        async addComment(post, parentId, body, mode, nick, forceNewAnon) {
+          if (!SHARED) {
+            const resolved = resolveAuthorForPost(post, mode, nick, forceNewAnon);
+            return {
+              id: newId(parentId ? 'r_' : 'c_'),
+              author: resolved.author,
+              isAnon: resolved.isAnon,
+              authorSessionId: state.user.sessionId,
+              body,
+              createdAt: formatNow(),
+              likes: 0
+            };
+          }
+          if (mode === 'nick') {
+            const clean = (nick || state.user.nickname || '').trim();
+            if (clean) { state.user.nickname = clean; saveState(); }
+          }
+          const { data, error } = await sb.rpc('add_comment', {
+            p_post_id: post.id,
+            p_parent_id: parentId || null,
+            p_body: body,
+            p_mode: mode,
+            p_nick: nick || state.user.nickname || '',
+            p_session: state.user.sessionId,
+            p_force_new: !!forceNewAnon
+          });
+          if (error) throw error;
+          const row = Array.isArray(data) ? data[0] : data;
+          const cm = mapCommentRow(row);
+          if (parentId) delete cm.replies;
+          return cm;
+        }
+      };
+      let currentTab = 'home';
+      let currentWikiId = state.wikis[0] ? state.wikis[0].id : null;
+      let wikiCategoryFilter = '전체';
+      let wikiEditingMode = false;
+      let wikiEditingDocId = null;
+      let wikiPreviewVisible = false;
+      let pendingMissingWikiTitle = '';
+      let pendingWikiImageData = '';
+
+      let currentBoardCategory = '전체';
+      let currentBoardSort = 'likes';
+      let currentPostId = null;
+      let activeReplyCommentId = null;
+      let commentComposerMode = state.user.mode;
+      let postComposerMode = state.user.mode;
+      let pendingPostImageData = '';
+
+      // 3D Carousel State
+      let stageActiveIdx = 0;
+      let stageAutoPlay = true;
+      let stageHovered = false;
+      let stageTimer = null;
+
+      // Utilities
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatNow() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function relTime(str) {
+        const d = new Date(String(str).replace(' ', 'T'));
+        if (isNaN(d)) return str;
+        const diff = (Date.now() - d.getTime()) / 1000;
+        if (diff < 60) return '방금 전';
+        if (diff < 3600) return Math.floor(diff / 60) + '분 전';
+        if (diff < 86400) return Math.floor(diff / 3600) + '시간 전';
+        if (diff < 86400 * 7) return Math.floor(diff / 86400) + '일 전';
+        return String(str).slice(0, 10);
+      }
+
+      function countAllComments(post) {
+        if (!post || !Array.isArray(post.comments)) return 0;
+        return post.comments.reduce((acc, c) => acc + 1 + (Array.isArray(c.replies) ? c.replies.length : 0), 0);
+      }
+
+      function isSafeImageSrc(src) {
+        if (!src) return false;
+        const s = src.trim();
+        return s.startsWith('data:image/') || s.startsWith('https://') || s.startsWith('http://');
+      }
+
+      function compressImageFile(file, callback) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('이미지 파일만 업로드할 수 있습니다.');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const maxW = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              callback(dataUrl);
+            } catch (err) {
+              callback(ev.target.result);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError) {
+        const banner = document.getElementById('toastBanner');
+        document.getElementById('toastMessage').textContent = msg;
+        banner.classList.toggle('!bg-rose-600', !!isError);
+        banner.classList.toggle('!text-white', !!isError);
+        banner.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      }
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function getCurrentEditorName() {
+        if (state.user.mode === 'nick' && state.user.nickname.trim()) {
+          return state.user.nickname.trim();
+        }
+        return '익명';
+      }
+
+      function updateHeaderIdentity() {
+        document.getElementById('headerIdentityLabel').textContent =
+          state.user.mode === 'nick' && state.user.nickname.trim()
+            ? state.user.nickname.trim()
+            : '익명 모드';
+      }
+
+      // ==================== 3D CIRCULAR STAGE CAROUSEL ====================
+      function getRankedShowcaseItems() {
+        // Combine top posts sorted by likes (posts take priority on the popular ranking stage)
+        const rankedPosts = [...state.posts]
+          .sort((a, b) => b.likes - a.likes || countAllComments(b) - countAllComments(a))
+          .slice(0, 7)
+          .map((p, idx) => ({
+            type: 'post',
+            id: p.id,
+            rank: idx + 1,
+            title: p.title,
+            category: p.category,
+            author: p.author,
+            likes: p.likes,
+            comments: countAllComments(p),
+            image: p.image || '',
+            excerpt: p.body || ''
+          }));
+        return rankedPosts;
+      }
+
+      function startStageRotation() {
+        if (stageTimer) {
+          clearInterval(stageTimer);
+          stageTimer = null;
+        }
+        if (!stageAutoPlay) return;
+        stageTimer = setInterval(() => {
+          if (currentTab !== 'home' || stageHovered) return;
+          const items = getRankedShowcaseItems();
+          if (items.length <= 1) return;
+          stageActiveIdx = (stageActiveIdx + 1) % items.length;
+          renderStageCardsOnly();
+        }, 4200);
+      }
+
+      function getCircularOffset(idx, active, total) {
+        let diff = idx - active;
+        if (total > 2) {
+          if (diff > total / 2) diff -= total;
+          if (diff < -total / 2) diff += total;
+        }
+        return diff;
+      }
+
+      function getCardTransform(offset) {
+        const isMobile = window.innerWidth < 640;
+        const stepX = isMobile ? 135 : 225;
+        const farX = isMobile ? 225 : 395;
+
+        if (offset === 0) {
+          return {
+            transform: 'translateX(0px) translateZ(130px) rotateY(0deg) scale(1)',
+            opacity: 1,
+            zIndex: 30,
+            filter: 'brightness(1)'
+          };
+        }
+        if (offset === -1) {
+          return {
+            transform: `translateX(${-stepX}px) translateZ(10px) rotateY(32deg) scale(0.84)`,
+            opacity: 0.88,
+            zIndex: 20,
+            filter: 'brightness(0.78)'
+          };
+        }
+        if (offset === 1) {
+          return {
+            transform: `translateX(${stepX}px) translateZ(10px) rotateY(-32deg) scale(0.84)`,
+            opacity: 0.88,
+            zIndex: 20,
+            filter: 'brightness(0.78)'
+          };
+        }
+        if (offset === -2) {
+          return {
+            transform: `translateX(${-farX}px) translateZ(-110px) rotateY(48deg) scale(0.68)`,
+            opacity: 0.52,
+            zIndex: 10,
+            filter: 'brightness(0.55)'
+          };
+        }
+        if (offset === 2) {
+          return {
+            transform: `translateX(${farX}px) translateZ(-110px) rotateY(-48deg) scale(0.68)`,
+            opacity: 0.52,
+            zIndex: 10,
+            filter: 'brightness(0.55)'
+          };
+        }
+        return {
+          transform: `translateX(${offset > 0 ? farX + 80 : -(farX + 80)}px) translateZ(-220px) rotateY(${offset > 0 ? -60 : 60}deg) scale(0.5)`,
+          opacity: 0,
+          zIndex: 1,
+          filter: 'brightness(0.3)'
+        };
+      }
+
+      function renderStageCardsOnly() {
+        const track = document.getElementById('stageTrack');
+        const dotsEl = document.getElementById('stageDots');
+        const items = getRankedShowcaseItems();
+        const prevBtn = document.getElementById('stagePrevBtn');
+        const nextBtn = document.getElementById('stageNextBtn');
+
+        // Empty 3D Stage State (3 clean ghost slots on circular stage)
+        if (items.length === 0) {
+          prevBtn.classList.add('opacity-30', 'pointer-events-none');
+          nextBtn.classList.add('opacity-30', 'pointer-events-none');
+          dotsEl.innerHTML = `<span class="text-xs text-slate-400">게시글을 등록하면 인기순으로 3D 원형 무대에서 회전합니다</span>`;
+
+          const ghosts = [-1, 0, 1];
+          track.innerHTML = ghosts.map((off) => {
+            const st = getCardTransform(off);
+            if (off === 0) {
+              return `
+                <div class="stage-card border-2 border-dashed border-brass-500/60 bg-white/90 dark:bg-obsidian-900/95 shadow-2xl flex flex-col items-center justify-center p-6 text-center gap-3"
+                     style="transform:${st.transform}; opacity:${st.opacity}; z-index:${st.zIndex};">
+                  <div class="w-12 h-12 rounded-2xl bg-brass-500/15 text-brass-500 flex items-center justify-center">
+                    <i data-lucide="image-plus" class="w-6 h-6"></i>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-parchment-50">인기글 무대가 비어 있습니다</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">이미지와 함께 첫 게시글을 올리면<br/>이 네모 칸에서 입체 로테이션됩니다.</p>
+                  </div>
+                  <button type="button" data-open-new-post="true" class="px-4 py-2 rounded-xl text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 transition-colors">첫 글 작성하기</button>
+                </div>
+              `;
+            }
+            return `
+              <div class="stage-card border border-dashed border-brass-500/40 dark:border-brass-500/40 bg-parchment-100/80 dark:bg-obsidian-850/85 flex flex-col items-center justify-center p-5 text-center gap-2 pointer-events-none shadow-lg"
+                   style="transform:${st.transform}; opacity:${st.opacity * 0.9}; z-index:${st.zIndex}; filter:${st.filter};">
+                <i data-lucide="sparkles" class="w-6 h-6 text-brass-500/40"></i>
+                <div class="text-xs text-slate-400 font-medium">${off < 0 ? '이전 순위 슬롯' : '다음 순위 슬롯'}</div>
+              </div>
+            `;
+          }).join('');
+          refreshIcons();
+          return;
+        }
+
+        if (stageActiveIdx >= items.length) stageActiveIdx = 0;
+
+        const multi = items.length > 1;
+        prevBtn.classList.toggle('opacity-30', !multi);
+        prevBtn.classList.toggle('pointer-events-none', !multi);
+        nextBtn.classList.toggle('opacity-30', !multi);
+        nextBtn.classList.toggle('pointer-events-none', !multi);
+
+        track.innerHTML = items.map((item, idx) => {
+          const offset = getCircularOffset(idx, stageActiveIdx, items.length);
+          const st = getCardTransform(offset);
+          const isCenter = offset === 0;
+          const liked = !!state.likedPosts[item.id];
+          const hasImg = isSafeImageSrc(item.image);
+
+          let rankBadgeCls = 'bg-obsidian-900/85 text-parchment-100 border-brass-400/50';
+          if (item.rank === 1) rankBadgeCls = 'bg-gradient-to-r from-amber-300 to-amber-500 text-obsidian-950 border-amber-200';
+          else if (item.rank === 2) rankBadgeCls = 'bg-gradient-to-r from-slate-200 to-slate-400 text-obsidian-950 border-white/60';
+          else if (item.rank === 3) rankBadgeCls = 'bg-gradient-to-r from-orange-300 to-amber-700 text-white border-orange-200/60';
+
+          const visualArea = hasImg
+            ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />`
+            : `<div class="w-full h-full bg-gradient-to-br from-obsidian-800 via-obsidian-900 to-obsidian-950 p-5 flex flex-col justify-center items-center text-center">
+                 <i data-lucide="scroll-text" class="w-8 h-8 text-brass-400/60 mb-2"></i>
+                 <p class="text-xs text-parchment-200/85 line-clamp-4 leading-relaxed">${escapeHtml(item.excerpt)}</p>
+               </div>`;
+
+          return `
+            <div class="stage-card cursor-pointer border ${isCenter ? 'border-brass-400 shadow-2xl shadow-brass-500/20' : 'border-brass-500/30 shadow-xl'} bg-obsidian-900"
+                 data-stage-idx="${idx}"
+                 data-stage-post="${item.id}"
+                 style="transform:${st.transform}; opacity:${st.opacity}; z-index:${st.zIndex}; filter:${st.filter}; pointer-events:${st.opacity === 0 ? 'none' : 'auto'};">
+              <div class="relative w-full h-full">
+                ${visualArea}
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/35 to-transparent"></div>
+
+                <!-- Top Row: Rank + Like -->
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border shadow ${rankBadgeCls}">RANK ${item.rank}</span>
+                  <button type="button" data-toggle-post-like="${item.id}" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold flex items-center gap-1 backdrop-blur-md border transition-colors ${liked ? 'bg-rose-500 text-white border-rose-400' : 'bg-obsidian-950/75 text-parchment-100 border-brass-400/40 hover:border-rose-400'}">
+                    <i data-lucide="heart" class="w-3 h-3 ${liked ? 'fill-current' : ''}"></i>
+                    <span>${item.likes}</span>
+                  </button>
+                </div>
+
+                <!-- Bottom Title Area -->
+                <div class="absolute bottom-0 inset-x-0 p-4 space-y-1.5">
+                  <div class="flex items-center gap-1.5 text-[11px] text-brass-300 font-semibold">
+                    <span>${escapeHtml(item.category)}</span>
+                    <span>·</span>
+                    <span class="truncate text-parchment-200/80">${escapeHtml(item.author)}</span>
+                  </div>
+                  <h3 class="font-bold text-sm sm:text-base text-parchment-50 line-clamp-2 leading-snug">${escapeHtml(item.title)}</h3>
+                  ${isCenter ? `
+                    <div class="pt-1 flex items-center justify-between">
+                      <span class="text-[11px] text-parchment-200/75 flex items-center gap-1">
+                        <i data-lucide="message-circle" class="w-3 h-3"></i>댓글 ${item.comments}
+                      </span>
+                      <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-brass-500 text-obsidian-950">보러가기 →</span>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        dotsEl.innerHTML = items.map((_, idx) => {
+          const active = idx === stageActiveIdx;
+          return `<button type="button" data-stage-dot="${idx}" aria-label="${idx + 1}번 카드" class="h-2 rounded-full transition-all ${active ? 'w-6 bg-brass-500' : 'w-2 bg-parchment-300 dark:bg-obsidian-700 hover:bg-brass-400'}"></button>`;
+        }).join('');
+
+        refreshIcons();
+      }
+
+      // ==================== WIKI PARSER ====================
+      function parseWikiMarkup(rawBody) {
+        let text = String(rawBody || '');
+        let infoboxRows = [];
+
+        text = text.replace(/\{\{정보\|([\s\S]*?)\}\}/g, (_, inner) => {
+          // [[문서|별칭]] 안의 | 는 구분자로 보지 않음
+          const parts = [];
+          let buf = '', depth = 0;
+          for (let i = 0; i < inner.length; i++) {
+            if (inner.startsWith('[[', i)) { depth++; buf += '[['; i++; continue; }
+            if (inner.startsWith(']]', i) && depth > 0) { depth--; buf += ']]'; i++; continue; }
+            if (inner[i] === '|' && depth === 0) { parts.push(buf); buf = ''; continue; }
+            buf += inner[i];
+          }
+          parts.push(buf);
+          parts.forEach((pair) => {
+            const idx = pair.indexOf('=');
+            if (idx > -1) {
+              const k = pair.slice(0, idx).trim();
+              const v = pair.slice(idx + 1).trim();
+              if (k) infoboxRows.push({ key: k, value: v });
+            }
+          });
+          return '';
+        });
+
+        const footnotes = [];
+        const toc = [];
+        let h2 = 0, h3 = 0, h4 = 0;
+
+        function parseInline(line) {
+          let s = escapeHtml(line);
+
+          s = s.replace(/\[\*\s*([^\]]+)\]/g, (_, fnText) => {
+            const num = footnotes.length + 1;
+            footnotes.push({ num, text: fnText.trim() });
+            return `<button type="button" class="wiki-footnote-ref" data-fn-num="${num}" title="각주 ${num} 보기">[${num}]</button>`;
+          });
+
+          s = s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, targetRaw, labelRaw) => {
+            const target = targetRaw.trim();
+            const label = (labelRaw || targetRaw).trim();
+            const exists = state.wikis.some((w) => w.title.toLowerCase() === target.toLowerCase());
+            const cls = exists ? 'wiki-link-exists' : 'wiki-link-missing';
+            const titleAttr = exists ? `위키 문서 '${target}'로 이동` : `'${target}' 문서가 없습니다 (클릭하여 생성)`;
+            return `<a href="javascript:void(0)" class="${cls}" data-wiki-link="${escapeHtml(target)}" title="${escapeHtml(titleAttr)}">${label}</a>`;
+          });
+
+          s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+            return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="wiki-ext-link">${label} ↗</a>`;
+          });
+
+          s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          s = s.replace(/~~([^~]+)~~/g, '<del class="opacity-65">$1</del>');
+          s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
+          return s;
+        }
+
+        const lines = text.split('\n');
+        let htmlParts = [];
+        let inList = false;
+
+        lines.forEach((rawLine) => {
+          const line = rawLine.trim();
+          if (!line) {
+            if (inList) { htmlParts.push('</ul>'); inList = false; }
+            return;
+          }
+
+          const m4 = line.match(/^====\s*(.+?)\s*====$/);
+          const m3 = !m4 && line.match(/^===\s*(.+?)\s*===$/);
+          const m2 = !m4 && !m3 && line.match(/^==\s*(.+?)\s*==$/);
+
+          if (m2 || m3 || m4) {
+            if (inList) { htmlParts.push('</ul>'); inList = false; }
+            let level, rawTitle, numStr;
+            if (m2) {
+              h2 += 1; h3 = 0; h4 = 0; level = 2; rawTitle = m2[1]; numStr = `${h2}.`;
+            } else if (m3) {
+              if (h2 === 0) h2 = 1;
+              h3 += 1; h4 = 0; level = 3; rawTitle = m3[1]; numStr = `${h2}.${h3}.`;
+            } else {
+              if (h2 === 0) h2 = 1;
+              if (h3 === 0) h3 = 1;
+              h4 += 1; level = 4; rawTitle = m4[1]; numStr = `${h2}.${h3}.${h4}.`;
+            }
+            const secId = `wiki-sec-${numStr.replace(/\./g, '-')}`;
+            const plainTitle = rawTitle.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => (l || t));
+            toc.push({ id: secId, num: numStr, title: plainTitle, level });
+            htmlParts.push(
+              `<h${level} id="${secId}"><a href="javascript:void(0)" class="wiki-sec-num" data-scroll-toc="true" title="목차로 이동">${numStr}</a><span>${parseInline(rawTitle)}</span></h${level}>`
+            );
+            return;
+          }
+
+          if (line.startsWith('>')) {
+            if (inList) { htmlParts.push('</ul>'); inList = false; }
+            htmlParts.push(`<blockquote>${parseInline(line.replace(/^>\s*/, ''))}</blockquote>`);
+            return;
+          }
+
+          if (line.startsWith('- ') || line.startsWith('* ')) {
+            if (!inList) { htmlParts.push('<ul>'); inList = true; }
+            htmlParts.push(`<li>${parseInline(line.slice(2))}</li>`);
+            return;
+          }
+
+          if (inList) { htmlParts.push('</ul>'); inList = false; }
+          htmlParts.push(`<p>${parseInline(line)}</p>`);
+        });
+
+        if (inList) htmlParts.push('</ul>');
+
+        return {
+          html: htmlParts.join('\n'),
+          toc,
+          footnotes,
+          infobox: infoboxRows.map((r) => ({ key: escapeHtml(r.key), valueHtml: parseInline(r.value) }))
+        };
+      }
+
+      // ==================== TAB SWITCHING ====================
+      function switchTab(tab) {
+        currentTab = tab;
+        ['home', 'wiki', 'board'].forEach((t) => {
+          document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        });
+
+        document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+          const active = btn.dataset.navTab === tab;
+          btn.className = active
+            ? 'nav-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-brass-500 text-obsidian-950 shadow-sm transition-all flex-1 md:flex-none'
+            : 'nav-tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200/70 dark:hover:bg-obsidian-800 transition-all flex-1 md:flex-none';
+        });
+
+        if (tab === 'home') renderHome();
+        if (tab === 'wiki') renderWikiSidebarAndDoc();
+        if (tab === 'board') {
+          if (currentPostId) renderBoardDetail();
+          else renderBoardList();
+        }
+        refreshIcons();        if (SHARED && sb) backgroundRefresh();
+      }
+
+      // ==================== RENDER HOME ====================
+      function renderHome() {
+        const totalComments = state.posts.reduce((a, p) => a + countAllComments(p), 0);
+        document.getElementById('homeStats').textContent = `위키 ${state.wikis.length}편 · 게시글 ${state.posts.length}개 · 댓글 ${totalComments}개`;
+        renderStageCardsOnly();
+        startStageRotation();
+
+        // Lower Posts Grid
+        const postsGrid = document.getElementById('homePostsGrid');
+        if (state.posts.length === 0) {
+          postsGrid.innerHTML = [1, 2].map(() => `
+            <button type="button" data-open-new-post="true" class="p-6 rounded-2xl border-2 border-dashed border-parchment-300 dark:border-obsidian-700 hover:border-brass-500/60 bg-white/60 dark:bg-obsidian-900/50 flex flex-col items-center justify-center gap-2 text-center transition-colors min-h-[132px]">
+              <i data-lucide="plus-circle" class="w-5 h-5 text-brass-500/70"></i>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">새 게시글 추가하기</span>
+            </button>
+          `).join('');
+        } else {
+          const sorted = [...state.posts].sort((a, b) => b.likes - a.likes || b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+          postsGrid.innerHTML = sorted.map((p) => {
+            const hasImg = isSafeImageSrc(p.image);
+            return `
+              <div data-open-post="${p.id}" class="cursor-pointer rounded-2xl overflow-hidden bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500/60 shadow-sm transition-all flex flex-col">
+                ${hasImg ? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)}" class="w-full h-28 object-cover" />` : ''}
+                <div class="p-3.5 space-y-1 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 text-[11px] mb-1">
+                      <span class="px-2 py-0.5 rounded bg-brass-500/15 text-brass-600 dark:text-brass-300 font-bold">${escapeHtml(p.category)}</span>
+                      <span class="text-rose-500 font-bold">♥ ${p.likes}</span>
+                    </div>
+                    <h3 class="font-bold text-sm line-clamp-1">${escapeHtml(p.title)}</h3>
+                  </div>
+                  <div class="text-[11px] text-slate-400 pt-1">${escapeHtml(p.author)} · 댓글 ${countAllComments(p)}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Lower Wiki Grid
+        const wikiGrid = document.getElementById('homeWikiGrid');
+        if (state.wikis.length === 0) {
+          wikiGrid.innerHTML = `
+            <button type="button" data-open-new-wiki="true" class="w-full p-6 rounded-2xl border-2 border-dashed border-parchment-300 dark:border-obsidian-700 hover:border-brass-500/60 bg-white/60 dark:bg-obsidian-900/50 flex flex-col items-center justify-center gap-2 text-center transition-colors min-h-[132px]">
+              <i data-lucide="book-plus" class="w-5 h-5 text-brass-500/70"></i>
+              <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">첫 위키 문서 작성하기</span>
+            </button>
+          `;
+        } else {
+          const topWikis = [...state.wikis].sort((a, b) => b.likes - a.likes).slice(0, 4);
+          wikiGrid.innerHTML = topWikis.map((w) => `
+            <button type="button" data-open-wiki="${w.id}" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500/60 flex items-center justify-between gap-3 transition-all">
+              <div class="flex items-center gap-3 min-w-0">
+                ${isSafeImageSrc(w.image)
+                  ? `<img src="${escapeHtml(w.image)}" alt="${escapeHtml(w.title)}" class="w-11 h-11 rounded-lg object-cover shrink-0 border border-brass-500/30" />`
+                  : `<div class="w-11 h-11 rounded-lg bg-brass-500/15 text-brass-500 flex items-center justify-center shrink-0"><i data-lucide="file-text" class="w-5 h-5"></i></div>`}
+                <div class="min-w-0">
+                  <div class="font-bold text-sm truncate">${escapeHtml(w.title)}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${(w.categories || []).map(escapeHtml).join(' · ')} · ${escapeHtml(w.lastEditor)}</div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-brass-600 dark:text-brass-400 shrink-0">♥ ${w.likes}</span>
+            </button>
+          `).join('');
+        }
+
+        refreshIcons();
+      }
+
+      // ==================== RENDER WIKI ====================
+      function renderWikiSidebarAndDoc() {
+        const searchTerm = (document.getElementById('wikiSearchInput').value || '').trim().toLowerCase();
+
+        const catSet = new Set(['전체']);
+        state.wikis.forEach((w) => (w.categories || []).forEach((c) => catSet.add(c)));
+        document.getElementById('wikiCategoryFilters').innerHTML = [...catSet].map((cat) => {
+          const active = wikiCategoryFilter === cat;
+          return `<button type="button" data-wiki-cat="${escapeHtml(cat)}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${active ? 'bg-brass-500 text-obsidian-950' : 'bg-parchment-100 dark:bg-obsidian-850 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200 dark:hover:bg-obsidian-800'}">${escapeHtml(cat)}</button>`;
+        }).join('');
+
+        const filtered = state.wikis.filter((w) => {
+          const matchesCat = wikiCategoryFilter === '전체' || (w.categories || []).includes(wikiCategoryFilter);
+          const matchesSearch = !searchTerm || w.title.toLowerCase().includes(searchTerm) || (w.categories || []).some((c) => c.toLowerCase().includes(searchTerm));
+          return matchesCat && matchesSearch;
+        });
+
+        const listEl = document.getElementById('wikiDocList');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-slate-400 py-5 text-center">${state.wikis.length === 0 ? '등록된 문서가 없습니다.' : '검색된 문서가 없습니다.'}</div>`;
+        } else {
+          listEl.innerHTML = filtered.map((w) => {
+            const active = w.id === currentWikiId && !wikiEditingMode;
+            return `
+              <button type="button" data-select-wiki="${w.id}" class="w-full text-left px-3 py-2 rounded-xl text-sm flex items-center justify-between gap-2 transition-colors ${active ? 'bg-brass-500/20 text-brass-700 dark:text-brass-300 font-bold border border-brass-500/40' : 'hover:bg-parchment-100 dark:hover:bg-obsidian-850 text-slate-700 dark:text-parchment-200'}">
+                <span class="truncate">${escapeHtml(w.title)}</span>
+                <span class="text-[11px] opacity-70 shrink-0">♥ ${w.likes}</span>
+              </button>
+            `;
+          }).join('');
+        }
+
+        const emptyCard = document.getElementById('wikiEmptyCard');
+        const viewerCard = document.getElementById('wikiViewerCard');
+        const editorCard = document.getElementById('wikiEditorCard');
+
+        if (wikiEditingMode) {
+          emptyCard.classList.add('hidden');
+          viewerCard.classList.add('hidden');
+          editorCard.classList.remove('hidden');
+          refreshIcons();
+          return;
+        }
+
+        editorCard.classList.add('hidden');
+
+        if (state.wikis.length === 0) {
+          emptyCard.classList.remove('hidden');
+          viewerCard.classList.add('hidden');
+          refreshIcons();
+          return;
+        }
+
+        emptyCard.classList.add('hidden');
+        viewerCard.classList.remove('hidden');
+
+        const doc = state.wikis.find((w) => w.id === currentWikiId) || state.wikis[0];
+        currentWikiId = doc.id;
+
+        document.getElementById('wikiViewTitle').textContent = doc.title;
+        document.getElementById('wikiViewCategories').innerHTML = (doc.categories || []).map((c) =>
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">분류: ${escapeHtml(c)}</span>`
+        ).join('');
+        document.getElementById('wikiViewMeta').innerHTML = `
+          <span>최근 수정: ${escapeHtml(doc.updatedAt)}</span>
+          <span>·</span>
+          <span>편집자: ${escapeHtml(doc.lastEditor)}</span>
+          <span>·</span>
+          <span>버전 ${Number(doc.revision) || 1}</span>
+        `;
+
+        // Wiki cover image
+        const imgWrap = document.getElementById('wikiViewImageWrap');
+        const imgEl = document.getElementById('wikiViewImage');
+        if (isSafeImageSrc(doc.image)) {
+          imgEl.src = doc.image;
+          imgWrap.classList.remove('hidden');
+        } else {
+          imgWrap.classList.add('hidden');
+        }
+
+        // Like button
+        const likeBtn = document.getElementById('wikiLikeBtn');
+        const isLiked = !!state.likedWikis[doc.id];
+        likeBtn.className = isLiked
+          ? 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-rose-500/15 border-rose-500/50 text-rose-500 transition-all flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-parchment-100 dark:bg-obsidian-800 border-parchment-200 dark:border-obsidian-700 hover:border-rose-400 transition-all flex items-center gap-1.5';
+        document.getElementById('wikiLikeCount').textContent = doc.likes;
+
+        const parsed = parseWikiMarkup(doc.body);
+
+        const tocBox = document.getElementById('wikiTocBox');
+        if (parsed.toc.length > 0) {
+          tocBox.classList.remove('hidden');
+          tocBox.innerHTML = `
+            <div class="font-bold text-xs text-brass-600 dark:text-brass-400 uppercase tracking-wider mb-2">목차</div>
+            <ul class="space-y-1 text-xs sm:text-sm">
+              ${parsed.toc.map((item) => {
+                const pad = item.level === 2 ? 'pl-0' : item.level === 3 ? 'pl-4' : 'pl-8';
+                return `<li class="${pad}"><a href="javascript:void(0)" data-jump-sec="${item.id}" class="hover:underline flex items-baseline gap-1.5"><span class="text-brass-600 dark:text-brass-400 font-bold">${item.num}</span><span>${escapeHtml(item.title)}</span></a></li>`;
+              }).join('')}
+            </ul>
+          `;
+        } else {
+          tocBox.classList.add('hidden');
+        }
+
+        const infoEl = document.getElementById('wikiInfoboxContainer');
+        if (parsed.infobox.length > 0) {
+          infoEl.classList.remove('hidden');
+          infoEl.innerHTML = `
+            <div class="rounded-xl overflow-hidden border border-brass-500/35 bg-parchment-50 dark:bg-obsidian-850 text-xs">
+              <div class="px-3.5 py-2 bg-brass-500/20 font-bold text-brass-700 dark:text-brass-300 text-center border-b border-brass-500/25">${escapeHtml(doc.title)} 정보</div>
+              <table class="w-full">
+                <tbody>
+                  ${parsed.infobox.map((row) => `
+                    <tr class="border-b last:border-0 border-parchment-200 dark:border-obsidian-700">
+                      <th class="px-3 py-2 text-left font-semibold text-slate-600 dark:text-slate-300 bg-parchment-100/70 dark:bg-obsidian-900/50 w-1/3">${row.key}</th>
+                      <td class="px-3 py-2 text-slate-800 dark:text-parchment-100">${row.valueHtml}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          infoEl.classList.add('hidden');
+        }
+
+        document.getElementById('wikiViewBody').innerHTML = parsed.html;
+        viewerCard.dataset.footnotes = JSON.stringify(parsed.footnotes);
+
+        const fnBox = document.getElementById('wikiFootnotesBox');
+        if (parsed.footnotes.length > 0) {
+          fnBox.classList.remove('hidden');
+          fnBox.innerHTML = `<div class="font-bold text-brass-600 dark:text-brass-400 mb-1">각주</div>` +
+            parsed.footnotes.map((fn) => `<div><span class="font-bold text-brass-500">[${fn.num}]</span> ${escapeHtml(fn.text)}</div>`).join('');
+        } else {
+          fnBox.classList.add('hidden');
+        }
+
+        const backlinks = state.wikis.filter((other) => {
+          if (other.id === doc.id) return false;
+          const regex = new RegExp(`\\[\\[${doc.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\|[^\\]]+)?\\]\\]`, 'i');
+          return regex.test(other.body);
+        });
+        const blEl = document.getElementById('wikiBacklinksList');
+        blEl.innerHTML = backlinks.length === 0
+          ? `<span class="text-xs text-slate-400">아직 이 문서를 참조하는 다른 문서가 없습니다.</span>`
+          : backlinks.map((b) =>
+              `<button type="button" data-select-wiki="${b.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-parchment-100 hover:bg-brass-500/20 dark:bg-obsidian-850 dark:hover:bg-brass-500/20 border border-parchment-200 dark:border-obsidian-700 text-brass-700 dark:text-brass-300 transition-colors">${escapeHtml(b.title)}</button>`
+            ).join('');
+
+        refreshIcons();
+      }
+
+      function syncWikiImagePreview(src) {
+        pendingWikiImageData = src || '';
+        const wrap = document.getElementById('wikiImagePreviewWrap');
+        const img = document.getElementById('wikiImagePreview');
+        const clearBtn = document.getElementById('wikiClearImageBtn');
+        if (isSafeImageSrc(pendingWikiImageData)) {
+          img.src = pendingWikiImageData;
+          wrap.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+          clearBtn.classList.add('hidden');
+        }
+      }
+
+      function openWikiEditor(docId, prefillTitle) {
+        wikiEditingMode = true;
+        wikiEditingDocId = docId || null;
+        wikiPreviewVisible = false;
+        updateWikiPreviewLayout();
+
+        const titleInput = document.getElementById('wikiEditTitleInput');
+        const catInput = document.getElementById('wikiEditCategoryInput');
+        const bodyInput = document.getElementById('wikiEditBodyInput');
+        const sumInput = document.getElementById('wikiEditSummaryInput');
+        const urlInput = document.getElementById('wikiImageUrlInput');
+        const fileInput = document.getElementById('wikiImageFileInput');
+        const heading = document.getElementById('wikiEditorHeading');
+
+        fileInput.value = '';
+        if (docId) {
+          const doc = state.wikis.find((w) => w.id === docId);
+          heading.innerHTML = `<i data-lucide="file-edit" class="w-5 h-5 text-brass-500"></i><span>"${escapeHtml(doc.title)}" 문서 편집</span>`;
+          titleInput.value = doc.title;
+          catInput.value = (doc.categories || []).join(', ');
+          bodyInput.value = doc.body;
+          sumInput.value = '';
+          urlInput.value = doc.image && doc.image.startsWith('http') ? doc.image : '';
+          syncWikiImagePreview(doc.image || '');
+        } else {
+          heading.innerHTML = `<i data-lucide="file-plus-2" class="w-5 h-5 text-brass-500"></i><span>새 위키 문서 만들기</span>`;
+          titleInput.value = prefillTitle || '';
+          catInput.value = '';
+          bodyInput.value = `== 개요 ==\n\n\n== 상세 ==\n=== 하위 항목 ===\n`;
+          sumInput.value = '';
+          urlInput.value = '';
+          syncWikiImagePreview('');
+        }
+        renderWikiSidebarAndDoc();
+      }
+
+      function updateWikiPreviewLayout() {
+        const grid = document.getElementById('wikiEditorGrid');
+        const pane = document.getElementById('wikiPreviewPane');
+        const btn = document.getElementById('wikiTogglePreviewBtn');
+        if (wikiPreviewVisible) {
+          grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+          pane.classList.remove('hidden');
+          btn.textContent = '미리보기 닫기';
+          const parsed = parseWikiMarkup(document.getElementById('wikiEditBodyInput').value);
+          document.getElementById('wikiPreviewContent').innerHTML = parsed.html || '<p class="text-slate-400">내용을 입력하면 여기에 미리보기가 표시됩니다.</p>';
+        } else {
+          grid.className = 'grid grid-cols-1 gap-4';
+          pane.classList.add('hidden');
+          btn.textContent = '미리보기 켜기';
+        }
+      }
+
+      function insertWikiSnippet(type) {
+        const ta = document.getElementById('wikiEditBodyInput');
+        const start = ta.selectionStart;
+        const end = ta.selectionEnd;
+        const selected = ta.value.slice(start, end);
+        let snippet = '';
+        switch (type) {
+          case 'h2': snippet = `\n== ${selected || '대제목'} ==\n`; break;
+          case 'h3': snippet = `\n=== ${selected || '소제목'} ===\n`; break;
+          case 'h4': snippet = `\n==== ${selected || '세부 항목'} ====\n`; break;
+          case 'wikilink': snippet = `[[${selected || '문서 제목'}]]`; break;
+          case 'extlink': snippet = `[${selected || '외부 링크'}](https://example.com)`; break;
+          case 'footnote': snippet = `[* ${selected || '각주 설명'}]`; break;
+          case 'infobox': snippet = `{{정보|항목=${selected || '내용'}|분류=입력}}\n`; break;
+          case 'bold': snippet = `**${selected || '굵은 글씨'}**`; break;
+          case 'strike': snippet = `~~${selected || '취소선'}~~`; break;
+          case 'quote': snippet = `\n> "${selected || '인용문'}"\n`; break;
+        }
+        ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = start + snippet.length;
+        if (wikiPreviewVisible) updateWikiPreviewLayout();
+      }
+
+      // ==================== POLL ====================
+      function normalizePoll(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const options = Array.isArray(raw.options) ? raw.options.map((o) => String(o || '').slice(0, 60)).filter(Boolean).slice(0, 6) : [];
+        if (options.length < 2) return null;
+        return { question: String(raw.question || '').slice(0, 100), options };
+      }
+
+      function renderPollHtml(post) {
+        if (!post.poll) return '';
+        const counts = post.poll.options.map((_, i) => Number((post.pollCounts || [])[i]) || 0);
+        const total = counts.reduce((a, b) => a + b, 0);
+        const mine = state.myVotes ? state.myVotes[post.id] : undefined;
+        const voted = mine !== undefined;
+        const max = Math.max(...counts);
+        const rows = post.poll.options.map((opt, i) => {
+          const pct = total ? Math.round((counts[i] / total) * 100) : 0;
+          const isMine = mine === i;
+          const lead = voted && total > 0 && counts[i] === max;
+          return `
+            <button type="button" data-poll-vote="${i}" data-poll-post="${post.id}" class="relative w-full text-left rounded-xl overflow-hidden border transition-colors ${isMine ? 'border-brass-500' : 'border-parchment-200 dark:border-obsidian-700 hover:border-brass-500/60'} bg-white dark:bg-obsidian-900" style="min-height:46px">
+              ${voted ? `<span class="absolute inset-y-0 left-0 ${lead ? 'bg-brass-500/30' : 'bg-brass-500/15'} transition-all" style="width:${pct}%"></span>` : ''}
+              <span class="relative flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm">
+                <span class="flex items-center gap-2 min-w-0">
+                  <span class="w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center ${isMine ? 'border-brass-500' : 'border-slate-400'}">${isMine ? '<span class="w-2 h-2 rounded-full bg-brass-500"></span>' : ''}</span>
+                  <span class="${isMine ? 'font-bold' : ''}">${escapeHtml(opt)}</span>
+                </span>
+                ${voted ? `<span class="shrink-0 text-xs font-bold tabular-nums whitespace-nowrap">${pct}% <span class="font-normal text-slate-400">(${counts[i]})</span></span>` : ''}
+              </span>
+            </button>`;
+        }).join('');
+        return `
+          <div class="rounded-2xl p-4 sm:p-5 bg-parchment-50 dark:bg-obsidian-850 border border-brass-500/30 space-y-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="vote" class="w-4 h-4 text-brass-500"></i>
+              <span class="font-display font-bold text-base">${escapeHtml(post.poll.question || '투표')}</span>
+            </div>
+            <div class="space-y-2">${rows}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">${voted ? `총 ${total}표 · 다른 선택지를 누르면 표를 바꿀 수 있습니다` : '선택지를 누르면 투표하고 결과를 볼 수 있습니다 · 한 사람당 한 표'}</div>
+          </div>`;
+      }
+
+      let voteSending = false;
+      async function castVote(postId, idx) {
+        if (voteSending) return;
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post || !post.poll || idx < 0 || idx >= post.poll.options.length) return;
+        if (!state.myVotes) state.myVotes = {};
+        const prev = state.myVotes[postId];
+        if (prev === idx) return;
+        if (SHARED && syncStatus !== 'ok') { showToast('공유 서버에 연결되지 않아 투표할 수 없습니다.', true); return; }
+        voteSending = true;
+        try {
+          if (SHARED) {
+            const { data, error } = await sb.rpc('cast_vote', { p_post_id: postId, p_option: idx, p_session: state.user.sessionId });
+            if (error) throw error;
+            post.pollCounts = post.poll.options.map((_, i) => 0);
+            (data || []).forEach((r) => { if (r.option_idx < post.pollCounts.length) post.pollCounts[r.option_idx] = Number(r.n) || 0; });
+          } else {
+            post.pollCounts = post.poll.options.map((_, i) => Number((post.pollCounts || [])[i]) || 0);
+            if (prev !== undefined) post.pollCounts[prev] = Math.max(0, post.pollCounts[prev] - 1);
+            post.pollCounts[idx] += 1;
+          }
+          state.myVotes[postId] = idx;
+          saveState();
+          renderBoardDetail();
+          showToast(prev === undefined ? '투표했습니다!' : '표를 바꿨습니다.');
+        } catch (err) {
+          reportWriteError(err, '투표하지 못했습니다.');
+        } finally {
+          voteSending = false;
+        }
+      }
+
+      // 글쓰기 창의 투표 선택지 편집기
+      let pollDraftOptions = ['', ''];
+      function renderPollOptionInputs() {
+        const wrap = document.getElementById('newPostPollOptions');
+        wrap.innerHTML = pollDraftOptions.map((v, i) => `
+          <div class="flex items-center gap-1.5">
+            <input type="text" maxlength="60" data-poll-opt="${i}" value="${escapeHtml(v)}" placeholder="선택지 ${i + 1}" class="flex-1 px-3 py-1.5 text-sm rounded-lg bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+            ${pollDraftOptions.length > 2 ? `<button type="button" data-poll-opt-remove="${i}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10" aria-label="선택지 ${i + 1} 삭제"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>`).join('');
+        document.getElementById('newPostPollAddOpt').classList.toggle('hidden', pollDraftOptions.length >= 6);
+        refreshIcons();
+      }
+
+      // ==================== RENDER BOARD ====================
+      function renderBoardList() {
+        document.getElementById('boardListView').classList.remove('hidden');
+        document.getElementById('boardDetailView').classList.add('hidden');
+
+        const categories = ['전체', '자유', '오파츠 제보', '공략/추리', '팬아트/창작', '건의'];
+        document.getElementById('boardCategoryPills').innerHTML = categories.map((cat) => {
+          const active = currentBoardCategory === cat;
+          return `<button type="button" data-board-cat="${cat}" class="px-3 py-1 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-brass-500 text-obsidian-950' : 'bg-parchment-100 dark:bg-obsidian-850 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200 dark:hover:bg-obsidian-800'}">${cat}</button>`;
+        }).join('');
+
+        const q = (document.getElementById('boardSearchInput').value || '').trim().toLowerCase();
+        let posts = state.posts.filter((p) => {
+          const matchCat = currentBoardCategory === '전체' || p.category === currentBoardCategory;
+          const matchQ = !q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q) || p.author.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (currentBoardSort === 'likes') {
+          posts.sort((a, b) => b.likes - a.likes || countAllComments(b) - countAllComments(a));
+        } else if (currentBoardSort === 'latest') {
+          posts.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        } else if (currentBoardSort === 'comments') {
+          posts.sort((a, b) => countAllComments(b) - countAllComments(a));
+        }
+
+        const listEl = document.getElementById('boardPostList');
+        if (posts.length === 0) {
+          listEl.innerHTML = `
+            <div class="p-12 text-center rounded-2xl bg-white dark:bg-obsidian-900 border-2 border-dashed border-parchment-300 dark:border-obsidian-700 space-y-3">
+              <div class="text-sm font-semibold text-slate-600 dark:text-parchment-200">${state.posts.length === 0 ? '아직 작성된 게시글이 없습니다.' : '조건에 맞는 게시글이 없습니다.'}</div>
+              <button type="button" data-open-new-post="true" class="px-4 py-2 rounded-xl text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 transition-colors">첫 글 작성하기</button>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = posts.map((post) => {
+            const liked = !!state.likedPosts[post.id];
+            const cCount = countAllComments(post);
+            const hasImg = isSafeImageSrc(post.image);
+            return `
+              <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500/60 shadow-sm transition-all flex items-start justify-between gap-4">
+                <div class="flex items-start gap-3.5 min-w-0 flex-1 cursor-pointer" data-open-post="${post.id}">
+                  ${hasImg ? `<img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 border border-brass-500/30" />` : ''}
+                  <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">${escapeHtml(post.category)}</span>
+                      ${post.poll ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300">투표</span>' : ''}
+                      <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(post.author)}</span>
+                      <span class="text-xs text-slate-400" title="${escapeHtml(post.createdAt)}">· ${escapeHtml(relTime(post.createdAt))}</span>
+                    </div>
+                    <h3 class="font-bold text-base text-slate-900 dark:text-parchment-50 hover:text-brass-600 dark:hover:text-brass-300 transition-colors truncate">${escapeHtml(post.title)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mt-1">${escapeHtml(post.body)}</p>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1.5 shrink-0">
+                  <button type="button" data-toggle-post-like="${post.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-all ${liked ? 'bg-rose-500/15 border-rose-500/50 text-rose-500' : 'bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 text-slate-600 dark:text-parchment-200 hover:border-rose-400'}">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 ${liked ? 'fill-current' : ''}"></i>
+                    <span>${post.likes}</span>
+                  </button>
+                  <button type="button" data-open-post="${post.id}" class="text-xs text-slate-500 dark:text-slate-400 hover:text-brass-500 flex items-center gap-1">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+                    <span>댓글 ${cCount}</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+        refreshIcons();
+      }
+
+      function syncCommentComposerUI() {
+        const anonBtn = document.getElementById('commentModeAnonBtn');
+        const nickBtn = document.getElementById('commentModeNickBtn');
+        const nickWrap = document.getElementById('commentNickInputWrap');
+        const newAnonWrap = document.getElementById('commentNewAnonWrap');
+        const nickInput = document.getElementById('commentNickInput');
+
+        if (commentComposerMode === 'anon') {
+          anonBtn.className = 'px-3 py-1 rounded-md bg-brass-500 text-obsidian-950 font-bold transition-all';
+          nickBtn.className = 'px-3 py-1 rounded-md text-slate-600 dark:text-parchment-200 transition-all';
+          nickWrap.classList.add('hidden');
+          newAnonWrap.classList.remove('hidden');
+        } else {
+          nickBtn.className = 'px-3 py-1 rounded-md bg-brass-500 text-obsidian-950 font-bold transition-all';
+          anonBtn.className = 'px-3 py-1 rounded-md text-slate-600 dark:text-parchment-200 transition-all';
+          nickWrap.classList.remove('hidden');
+          newAnonWrap.classList.add('hidden');
+          if (!nickInput.value && state.user.nickname) nickInput.value = state.user.nickname;
+        }
+      }
+
+      function resolveAuthorForPost(post, mode, customNick, forceNewAnon) {
+        if (mode === 'nick') {
+          const clean = (customNick || state.user.nickname || '방문자').trim();
+          if (clean) {
+            state.user.nickname = clean;
+            saveState();
+          }
+          return { author: clean || '방문자', isAnon: false };
+        }
+        if (!post.anonMap) post.anonMap = {};
+        if (!post.nextAnonNum) post.nextAnonNum = 1;
+
+        if (!forceNewAnon && post.isAnon && post.authorSessionId === state.user.sessionId) {
+          return { author: '익명(글쓴이)', isAnon: true };
+        }
+
+        const sessionKey = forceNewAnon
+          ? 'anon_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5)
+          : state.user.sessionId;
+
+        if (post.anonMap[sessionKey] === undefined) {
+          post.anonMap[sessionKey] = post.nextAnonNum;
+          post.nextAnonNum += 1;
+        }
+        const num = post.anonMap[sessionKey];
+        return { author: num === 0 ? '익명(글쓴이)' : `익명 ${num}`, isAnon: true };
+      }
+
+      function renderBoardDetail() {
+        const post = state.posts.find((p) => p.id === currentPostId);
+        if (!post) {
+          currentPostId = null;
+          renderBoardList();
+          return;
+        }
+
+        document.getElementById('boardListView').classList.add('hidden');
+        document.getElementById('boardDetailView').classList.remove('hidden');
+
+        const liked = !!state.likedPosts[post.id];
+        const hasImg = isSafeImageSrc(post.image);
+        document.getElementById('boardDetailArticle').innerHTML = `
+          <div class="space-y-3 border-b border-parchment-200 dark:border-obsidian-700 pb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">${escapeHtml(post.category)}</span>
+              <span class="text-xs font-semibold text-slate-700 dark:text-parchment-200">${escapeHtml(post.author)}</span>
+              <span class="text-xs text-slate-400">· ${escapeHtml(post.createdAt)}</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-3xl font-bold leading-tight text-slate-900 dark:text-parchment-50">${escapeHtml(post.title)}</h1>
+          </div>
+          ${hasImg ? `<div class="rounded-xl overflow-hidden border border-parchment-200 dark:border-obsidian-700 bg-obsidian-950/30 flex justify-center"><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="max-h-96 w-full object-contain" /></div>` : ''}
+          <div class="text-sm sm:text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-parchment-100">${escapeHtml(post.body)}</div>
+          ${renderPollHtml(post)}
+          <div class="pt-4 border-t border-parchment-200 dark:border-obsidian-700 flex items-center justify-center">
+            <button type="button" data-toggle-post-like="${post.id}" class="px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border transition-all ${liked ? 'bg-rose-500 text-white border-rose-500 shadow-lg shadow-rose-500/25' : 'bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 hover:border-rose-400 text-slate-700 dark:text-parchment-100'}">
+              <i data-lucide="heart" class="w-4 h-4 ${liked ? 'fill-current' : ''}"></i>
+              <span>좋아요 ${post.likes}</span>
+            </button>
+          </div>
+        `;
+
+        document.getElementById('detailCommentTotal').textContent = countAllComments(post);
+        syncCommentComposerUI();
+
+        const threadEl = document.getElementById('commentsThreadList');
+        if (!post.comments || post.comments.length === 0) {
+          threadEl.innerHTML = `<div class="text-center py-8 text-xs sm:text-sm text-slate-400">아직 댓글이 없습니다. 첫 댓글을 남겨보세요!</div>`;
+        } else {
+          threadEl.innerHTML = post.comments.map((c) => {
+            const cLiked = !!state.likedComments[c.id];
+            const isReplying = activeReplyCommentId === c.id;
+            const repliesHtml = (c.replies || []).map((r) => {
+              const rLiked = !!state.likedComments[r.id];
+              return `
+                <div class="ml-5 sm:ml-8 mt-2.5 pl-3.5 border-l-2 border-brass-500/35">
+                  <div class="p-3 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200/80 dark:border-obsidian-700/80 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2 text-xs">
+                        <span class="text-brass-500 font-bold">↳</span>
+                        <span class="font-bold ${r.isAnon ? 'text-slate-700 dark:text-parchment-200' : 'text-brass-600 dark:text-brass-300'}">${escapeHtml(r.author)}</span>
+                        <span class="text-[11px] text-slate-400" title="${escapeHtml(r.createdAt)}">${escapeHtml(relTime(r.createdAt))}</span>
+                      </div>
+                      <button type="button" data-toggle-comment-like="${r.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-colors ${rLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-500' : 'bg-white dark:bg-obsidian-900 border-parchment-200 dark:border-obsidian-700 text-slate-500 hover:border-rose-400'}">
+                        <i data-lucide="heart" class="w-3 h-3 ${rLiked ? 'fill-current' : ''}"></i>
+                        <span>${r.likes}</span>
+                      </button>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-parchment-100 whitespace-pre-line">${escapeHtml(r.body)}</p>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            const replyComposerHtml = isReplying ? `
+              <div class="ml-5 sm:ml-8 mt-2.5 pl-3.5 border-l-2 border-brass-500">
+                <div class="p-3 rounded-xl bg-parchment-100/70 dark:bg-obsidian-850 border border-brass-500/40 space-y-2.5">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                      <label class="inline-flex items-center gap-1 cursor-pointer font-semibold">
+                        <input type="radio" name="replyMode_${c.id}" value="anon" ${commentComposerMode === 'anon' ? 'checked' : ''} class="accent-brass-500 reply-mode-radio" data-reply-cid="${c.id}" />
+                        <span>익명 번호</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1 cursor-pointer font-semibold">
+                        <input type="radio" name="replyMode_${c.id}" value="nick" ${commentComposerMode === 'nick' ? 'checked' : ''} class="accent-brass-500 reply-mode-radio" data-reply-cid="${c.id}" />
+                        <span>닉네임</span>
+                      </label>
+                      <input id="replyNick_${c.id}" type="text" maxlength="16" value="${escapeHtml(state.user.nickname)}" placeholder="닉네임..." class="${commentComposerMode === 'nick' ? '' : 'hidden'} px-2 py-0.5 text-xs rounded-md bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 w-28" />
+                    </div>
+                    <label id="replyNewAnonWrap_${c.id}" class="${commentComposerMode === 'anon' ? '' : 'hidden'} flex items-center gap-1 text-[11px] text-slate-500 cursor-pointer">
+                      <input id="replyNewAnon_${c.id}" type="checkbox" class="accent-brass-500" />
+                      <span>새 익명 번호</span>
+                    </label>
+                  </div>
+                  <textarea id="replyInput_${c.id}" rows="2" placeholder="${escapeHtml(c.author)}님에게 대댓글 작성..." class="w-full p-2.5 text-xs sm:text-sm rounded-lg bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500"></textarea>
+                  <div class="flex justify-end gap-1.5">
+                    <button type="button" data-cancel-reply="true" class="px-3 py-1 rounded-lg text-xs text-slate-500 hover:bg-parchment-200 dark:hover:bg-obsidian-800">취소</button>
+                    <button type="button" data-submit-reply="${c.id}" class="px-3.5 py-1 rounded-lg text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950">대댓글 등록</button>
+                  </div>
+                </div>
+              </div>
+            ` : '';
+
+            return `
+              <div class="pb-3 border-b last:border-0 border-parchment-200 dark:border-obsidian-800">
+                <div class="p-3.5 rounded-xl bg-parchment-50/70 dark:bg-obsidian-850/70 border border-parchment-200 dark:border-obsidian-700 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs">
+                      <span class="font-bold ${c.isAnon ? 'text-slate-800 dark:text-parchment-100' : 'text-brass-600 dark:text-brass-300'}">${escapeHtml(c.author)}</span>
+                      <span class="text-[11px] text-slate-400" title="${escapeHtml(c.createdAt)}">${escapeHtml(relTime(c.createdAt))}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-toggle-comment-like="${c.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-colors ${cLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-500' : 'bg-white dark:bg-obsidian-900 border-parchment-200 dark:border-obsidian-700 text-slate-500 hover:border-rose-400'}">
+                        <i data-lucide="heart" class="w-3 h-3 ${cLiked ? 'fill-current' : ''}"></i>
+                        <span>${c.likes}</span>
+                      </button>
+                      <button type="button" data-open-reply="${c.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500 text-slate-600 dark:text-parchment-200">답글</button>
+                    </div>
+                  </div>
+                  <p class="text-sm text-slate-800 dark:text-parchment-100 whitespace-pre-line">${escapeHtml(c.body)}</p>
+                </div>
+                ${repliesHtml}
+                ${replyComposerHtml}
+              </div>
+            `;
+          }).join('');
+        }
+
+        refreshIcons();
+      }
+
+      // ==================== ACTIONS ====================
+      function togglePostLike(postId) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+        let delta;
+        if (state.likedPosts[postId]) {
+          delete state.likedPosts[postId];
+          post.likes = Math.max(0, post.likes - 1);
+          delta = -1;
+        } else {
+          state.likedPosts[postId] = true;
+          post.likes += 1;
+          delta = 1;
+          showToast('게시글에 좋아요를 눌렀습니다!');
+        }
+        saveState();
+        store.bumpLikes('post', postId, delta).then((n) => {
+          if (n !== null && n !== post.likes) { post.likes = n; rerenderCurrent(); }
+        }).catch((err) => reportWriteError(err, '좋아요를 저장하지 못했습니다.'));
+        if (currentTab === 'home') renderHome();
+        if (currentTab === 'board') {
+          if (currentPostId === postId) renderBoardDetail();
+          else renderBoardList();
+        }
+      }
+
+      function toggleCommentLike(commentId) {
+        const post = state.posts.find((p) => p.id === currentPostId);
+        if (!post) return;
+        let target = null;
+        for (const c of post.comments) {
+          if (c.id === commentId) { target = c; break; }
+          if (c.replies) {
+            const found = c.replies.find((r) => r.id === commentId);
+            if (found) { target = found; break; }
+          }
+        }
+        if (!target) return;
+        let delta;
+        if (state.likedComments[commentId]) {
+          delete state.likedComments[commentId];
+          target.likes = Math.max(0, target.likes - 1);
+          delta = -1;
+        } else {
+          state.likedComments[commentId] = true;
+          target.likes += 1;
+          delta = 1;
+        }
+        saveState();
+        renderBoardDetail();
+        store.bumpLikes('comment', commentId, delta).then((n) => {
+          if (n !== null && n !== target.likes) { target.likes = n; renderBoardDetail(); }
+        }).catch((err) => reportWriteError(err, '좋아요를 저장하지 못했습니다.'));
+      }
+
+      function openPost(postId) {
+        currentPostId = postId;
+        activeReplyCommentId = null;
+        switchTab('board');
+      }
+
+      function openWikiById(wikiId) {
+        currentWikiId = wikiId;
+        wikiEditingMode = false;
+        switchTab('wiki');
+      }
+
+      function openWikiByTitle(title) {
+        const found = state.wikis.find((w) => w.title.toLowerCase() === title.toLowerCase());
+        if (found) {
+          openWikiById(found.id);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          pendingMissingWikiTitle = title;
+          document.getElementById('missingWikiText').textContent = `"${title}" 문서가 아직 위키에 등록되어 있지 않습니다. 지금 바로 새 문서를 생성하여 내용을 채워보시겠어요?`;
+          document.getElementById('missingWikiModal').classList.remove('hidden');
+          refreshIcons();
+        }
+      }
+
+      function syncPostImagePreview(src) {
+        pendingPostImageData = src || '';
+        const wrap = document.getElementById('newPostImagePreviewWrap');
+        const img = document.getElementById('newPostImagePreview');
+        const clearBtn = document.getElementById('clearPostImageBtn');
+        if (isSafeImageSrc(pendingPostImageData)) {
+          img.src = pendingPostImageData;
+          wrap.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+          clearBtn.classList.add('hidden');
+        }
+      }
+
+      function openNewPostModal() {
+        postComposerMode = state.user.mode;
+        syncPostModalAuthorUI();
+        document.getElementById('newPostTitle').value = '';
+        document.getElementById('newPostBody').value = '';
+        document.getElementById('newPostNickInput').value = state.user.nickname || '';
+        document.getElementById('newPostImageFile').value = '';
+        document.getElementById('newPostImageUrl').value = '';
+        syncPostImagePreview('');
+        document.getElementById('newPostPollToggle').checked = false;
+        document.getElementById('newPostPollFields').classList.add('hidden');
+        document.getElementById('newPostPollQuestion').value = '';
+        pollDraftOptions = ['', ''];
+        renderPollOptionInputs();
+        document.getElementById('newPostModal').classList.remove('hidden');
+        refreshIcons();
+      }
+
+      function syncPostModalAuthorUI() {
+        const anonBtn = document.getElementById('postAuthorAnonBtn');
+        const nickBtn = document.getElementById('postAuthorNickBtn');
+        const nickWrap = document.getElementById('postAuthorNickWrap');
+        if (postComposerMode === 'anon') {
+          anonBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-brass-500 text-obsidian-950 border-brass-500';
+          nickBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 text-slate-600 dark:text-parchment-200';
+          nickWrap.classList.add('hidden');
+        } else {
+          nickBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-brass-500 text-obsidian-950 border-brass-500';
+          anonBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 text-slate-600 dark:text-parchment-200';
+          nickWrap.classList.remove('hidden');
+        }
+      }
+
+      function syncProfileModalUI() {
+        const anonBtn = document.getElementById('profileModeAnonBtn');
+        const nickBtn = document.getElementById('profileModeNickBtn');
+        if (state.user.mode === 'anon') {
+          anonBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-brass-500 text-obsidian-950 border-brass-500';
+          nickBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 text-slate-600 dark:text-parchment-200';
+        } else {
+          nickBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-brass-500 text-obsidian-950 border-brass-500';
+          anonBtn.className = 'flex-1 py-2 rounded-xl text-xs font-bold border bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 text-slate-600 dark:text-parchment-200';
+        }
+      }
+
+      let historyCache = [];
+      async function openWikiHistoryModal() {
+        const doc = state.wikis.find((w) => w.id === currentWikiId);
+        if (!doc) return;
+        const listEl = document.getElementById('wikiHistoryList');
+        listEl.innerHTML = `<div class="text-sm text-slate-500 text-center py-6">이력을 불러오는 중…</div>`;
+        document.getElementById('wikiHistoryModal').classList.remove('hidden');
+        refreshIcons();
+        try {
+          historyCache = await store.loadHistory(doc);
+        } catch (err) {
+          console.error(err);
+          listEl.innerHTML = `<div class="text-sm text-rose-500 text-center py-6">이력을 불러오지 못했습니다.</div>`;
+          return;
+        }
+        const current = `
+          <div class="p-3.5 rounded-xl bg-brass-500/10 border border-brass-500/40 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-brass-600 dark:text-brass-300">버전 ${doc.revision} · ${escapeHtml(doc.lastEditor)} <span class="ml-1 px-1.5 py-0.5 rounded bg-brass-500 text-obsidian-950 text-[10px]">현재</span></div>
+              <div class="text-xs text-slate-700 dark:text-parchment-100 mt-0.5 truncate">${escapeHtml(doc.editSummary || '내용 수정')}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(doc.updatedAt)}</div>
+            </div>
+          </div>`;
+        if (historyCache.length === 0) {
+          listEl.innerHTML = current + `<div class="text-sm text-slate-500 text-center py-6">아직 이전 버전이 없습니다. 문서를 수정하면 자동으로 기록됩니다.</div>`;
+        } else {
+          listEl.innerHTML = current + historyCache.map((h, idx) => ({ h, idx })).reverse().map(({ h, idx }) => `
+              <div class="p-3.5 rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-brass-600 dark:text-brass-300">버전 ${Number(h.version) || ''} · ${escapeHtml(h.editor)}</div>
+                  <div class="text-xs text-slate-700 dark:text-parchment-100 mt-0.5 truncate">${escapeHtml(h.summary || '내용 수정')}</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(h.timestamp)}</div>
+                </div>
+                <button type="button" data-restore-version="${idx}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brass-500/20 hover:bg-brass-500 text-brass-700 dark:text-brass-300 hover:text-obsidian-950 transition-colors shrink-0">이 버전으로 복구</button>
+              </div>
+            `).join('');
+        }
+        refreshIcons();
+      }
+
+
+      async function restoreWikiVersion(idx) {
+        const doc = state.wikis.find((w) => w.id === currentWikiId);
+        const target = historyCache[idx];
+        if (!doc || !target) return;
+        const editor = getCurrentEditorName();
+        const summary = `버전 ${target.version}(으)로 복구`;
+        try {
+          if (SHARED) {
+            const res = await store.updateWiki(doc.id, doc.revision, { body: target.body, last_editor: editor, edit_summary: summary });
+            if (!res.ok) {
+              showToast('그사이 문서가 바뀌었습니다. 새로고침 후 다시 시도해주세요.', true);
+              backgroundRefresh(true);
+              return;
+            }
+            Object.assign(doc, { body: target.body, editSummary: summary, lastEditor: editor, revision: res.revision, updatedAt: res.updatedAt });
+          } else {
+            applyLocalWikiRevision(doc, { body: target.body, editSummary: summary }, editor, formatNow());
+          }
+          saveState();
+          document.getElementById('wikiHistoryModal').classList.add('hidden');
+          renderWikiSidebarAndDoc();
+          showToast(`버전 ${target.version}(으)로 복구했습니다.`);
+        } catch (err) {
+          reportWriteError(err, '복구하지 못했습니다.');
+        }
+      }
+
+      let replySending = false;
+      async function submitReply(cid) {
+        if (replySending) return;
+        const post = state.posts.find((p) => p.id === currentPostId);
+        if (!post) return;
+        const parentComment = post.comments.find((c) => c.id === cid);
+        if (!parentComment) return;
+
+        const body = (document.getElementById(`replyInput_${cid}`).value || '').trim();
+        if (!body) { showToast('대댓글 내용을 입력해주세요.', true); return; }
+        if (SHARED && syncStatus !== 'ok') { showToast('공유 서버에 연결되지 않아 등록할 수 없습니다.', true); return; }
+
+        const checkedRadio = document.querySelector(`input[name="replyMode_${cid}"]:checked`);
+        const mode = checkedRadio ? checkedRadio.value : 'anon';
+        const nickEl = document.getElementById(`replyNick_${cid}`);
+        const newAnonEl = document.getElementById(`replyNewAnon_${cid}`);
+
+        replySending = true;
+        try {
+          const rep = await store.addComment(post, cid, body, mode, nickEl ? nickEl.value.trim() : '', newAnonEl ? newAnonEl.checked : false);
+          if (!parentComment.replies) parentComment.replies = [];
+          parentComment.replies.push(rep);
+          activeReplyCommentId = null;
+          saveState();
+          renderBoardDetail();
+          showToast(`${rep.author}(으)로 대댓글을 등록했습니다.`);
+        } catch (err) {
+          reportWriteError(err, '대댓글을 등록하지 못했습니다.');
+        } finally {
+          replySending = false;
+        }
+      }
+
+      // ==================== EVENT LISTENERS ====================
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.navTab === 'board') currentPostId = null;
+          switchTab(btn.dataset.navTab);
+        });
+      });
+
+      document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('home'));
+      document.getElementById('homeGoBoardBtn').addEventListener('click', () => { currentPostId = null; switchTab('board'); });
+      document.getElementById('homeGoWikiBtn').addEventListener('click', () => switchTab('wiki'));
+      document.getElementById('heroNewWikiBtn').addEventListener('click', () => { switchTab('wiki'); openWikiEditor(null, ''); });
+      document.getElementById('heroNewPostBtn').addEventListener('click', openNewPostModal);
+      document.getElementById('wikiEmptyCreateBtn').addEventListener('click', () => openWikiEditor(null, ''));
+
+      // 3D Stage Carousel Controls
+      document.getElementById('stagePrevBtn').addEventListener('click', () => {
+        const items = getRankedShowcaseItems();
+        if (items.length <= 1) return;
+        stageActiveIdx = (stageActiveIdx - 1 + items.length) % items.length;
+        renderStageCardsOnly();
+        startStageRotation();
+      });
+      document.getElementById('stageNextBtn').addEventListener('click', () => {
+        const items = getRankedShowcaseItems();
+        if (items.length <= 1) return;
+        stageActiveIdx = (stageActiveIdx + 1) % items.length;
+        renderStageCardsOnly();
+        startStageRotation();
+      });
+      document.getElementById('stageAutoPlayBtn').addEventListener('click', () => {
+        stageAutoPlay = !stageAutoPlay;
+        document.getElementById('stageAutoPlayLabel').textContent = stageAutoPlay ? '자동 회전' : '회전 정지';
+        startStageRotation();
+      });
+      const stageVp = document.getElementById('stageViewport');
+      stageVp.addEventListener('mouseenter', () => { stageHovered = true; });
+      stageVp.addEventListener('mouseleave', () => { stageHovered = false; });
+      window.addEventListener('resize', () => {
+        if (currentTab === 'home') renderStageCardsOnly();
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme();
+        saveState();
+      });
+
+      // Global Search
+      const gSearch = document.getElementById('globalSearchInput');
+      const gResults = document.getElementById('globalSearchResults');
+      function buildSearchResultsHtml(raw) {
+        const q = String(raw || '').trim().toLowerCase();
+        if (!q) return '';
+        const matchedWikis = state.wikis.filter((w) => w.title.toLowerCase().includes(q) || w.body.toLowerCase().includes(q)).slice(0, 5);
+        const matchedPosts = state.posts.filter((p) => p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q)).slice(0, 5);
+        if (matchedWikis.length === 0 && matchedPosts.length === 0) {
+          return `<div class="p-3 text-xs text-slate-400 text-center">검색 결과가 없습니다.</div>`;
+        }
+        let html = '';
+        if (matchedWikis.length > 0) {
+          html += `<div class="px-2 py-1 text-[11px] font-bold text-brass-500">위키 문서</div>`;
+          html += matchedWikis.map((w) => `<button type="button" data-open-wiki="${w.id}" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800 text-sm font-semibold truncate block">${escapeHtml(w.title)}</button>`).join('');
+        }
+        if (matchedPosts.length > 0) {
+          html += `<div class="px-2 py-1 mt-1 text-[11px] font-bold text-brass-500">게시판</div>`;
+          html += matchedPosts.map((p) => `<button type="button" data-open-post="${p.id}" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800 text-sm truncate block">${escapeHtml(p.title)}</button>`).join('');
+        }
+        return html;
+      }
+      gSearch.addEventListener('input', () => {
+        const html = buildSearchResultsHtml(gSearch.value);
+        gResults.innerHTML = html;
+        gResults.classList.toggle('hidden', !html);
+      });
+
+      // Image upload handlers (Post & Wiki)
+      document.getElementById('newPostImageFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, (dataUrl) => {
+          document.getElementById('newPostImageUrl').value = '';
+          syncPostImagePreview(dataUrl);
+        });
+      });
+      document.getElementById('newPostImageUrl').addEventListener('input', (e) => {
+        const v = e.target.value.trim();
+        if (isSafeImageSrc(v)) syncPostImagePreview(v);
+        else if (!v) syncPostImagePreview('');
+      });
+      document.getElementById('clearPostImageBtn').addEventListener('click', () => {
+        document.getElementById('newPostImageFile').value = '';
+        document.getElementById('newPostImageUrl').value = '';
+        syncPostImagePreview('');
+      });
+
+      document.getElementById('wikiImageFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, (dataUrl) => {
+          document.getElementById('wikiImageUrlInput').value = '';
+          syncWikiImagePreview(dataUrl);
+        });
+      });
+      document.getElementById('wikiImageUrlInput').addEventListener('input', (e) => {
+        const v = e.target.value.trim();
+        if (isSafeImageSrc(v)) syncWikiImagePreview(v);
+        else if (!v) syncWikiImagePreview('');
+      });
+      document.getElementById('wikiClearImageBtn').addEventListener('click', () => {
+        document.getElementById('wikiImageFileInput').value = '';
+        document.getElementById('wikiImageUrlInput').value = '';
+        syncWikiImagePreview('');
+      });
+
+      // Wiki controls
+      document.getElementById('wikiNewDocBtn').addEventListener('click', () => openWikiEditor(null, ''));
+      document.getElementById('wikiSearchInput').addEventListener('input', renderWikiSidebarAndDoc);
+      document.getElementById('wikiEditBtn').addEventListener('click', () => openWikiEditor(currentWikiId));
+      document.getElementById('wikiHistoryBtn').addEventListener('click', openWikiHistoryModal);
+      document.getElementById('wikiCancelEditBtn').addEventListener('click', () => {
+        wikiEditingMode = false;
+        renderWikiSidebarAndDoc();
+      });
+      document.getElementById('wikiTogglePreviewBtn').addEventListener('click', () => {
+        wikiPreviewVisible = !wikiPreviewVisible;
+        updateWikiPreviewLayout();
+      });
+      document.getElementById('wikiEditBodyInput').addEventListener('input', () => {
+        if (wikiPreviewVisible) updateWikiPreviewLayout();
+      });
+      document.querySelectorAll('[data-wiki-insert]').forEach((btn) => {
+        btn.addEventListener('click', () => insertWikiSnippet(btn.dataset.wikiInsert));
+      });
+
+      document.getElementById('wikiLikeBtn').addEventListener('click', () => {
+        const doc = state.wikis.find((w) => w.id === currentWikiId);
+        if (!doc) return;
+        let delta;
+        if (state.likedWikis[doc.id]) {
+          delete state.likedWikis[doc.id];
+          doc.likes = Math.max(0, doc.likes - 1);
+          delta = -1;
+        } else {
+          state.likedWikis[doc.id] = true;
+          doc.likes += 1;
+          delta = 1;
+          showToast(`"${doc.title}" 문서를 추천했습니다!`);
+        }
+        saveState();
+        renderWikiSidebarAndDoc();
+        store.bumpLikes('wiki', doc.id, delta).then((n) => {
+          if (n !== null && n !== doc.likes) { doc.likes = n; renderWikiSidebarAndDoc(); }
+        }).catch((err) => reportWriteError(err, '추천을 저장하지 못했습니다.'));
+      });
+
+      // 로컬(체험 모드) 문서에 이전 버전을 기록하고 새 내용으로 교체
+      function applyLocalWikiRevision(doc, fields, editor, now) {
+        if (!doc.history) doc.history = [];
+        doc.history.push({
+          version: doc.revision,
+          timestamp: doc.updatedAt,
+          editor: doc.lastEditor,
+          summary: doc.editSummary || '',
+          title: doc.title,
+          body: doc.body
+        });
+        Object.assign(doc, fields);
+        doc.revision += 1;
+        doc.updatedAt = now;
+        doc.lastEditor = editor;
+      }
+
+      let wikiSaving = false;
+      document.getElementById('wikiSaveBtn').addEventListener('click', async () => {
+        if (wikiSaving) return;
+        const title = document.getElementById('wikiEditTitleInput').value.trim();
+        const cats = document.getElementById('wikiEditCategoryInput').value.split(',').map((s) => s.trim()).filter(Boolean);
+        const body = document.getElementById('wikiEditBodyInput').value.trim();
+        const summary = document.getElementById('wikiEditSummaryInput').value.trim() || (wikiEditingDocId ? '문서 내용 편집' : '새 문서 작성');
+
+        if (!title || !body) {
+          showToast('문서 제목과 내용을 모두 입력해주세요.', true);
+          return;
+        }
+        if (SHARED && syncStatus !== 'ok') {
+          showToast('공유 서버에 연결되지 않아 저장할 수 없습니다.', true);
+          return;
+        }
+
+        const editor = getCurrentEditorName();
+        const now = formatNow();
+        const categories = cats.length ? cats : ['기타'];
+        const saveBtn = document.getElementById('wikiSaveBtn');
+        wikiSaving = true;
+        saveBtn.classList.add('opacity-60');
+
+        try {
+          if (wikiEditingDocId) {
+            const doc = state.wikis.find((w) => w.id === wikiEditingDocId);
+            if (!doc) throw new Error('문서를 찾을 수 없습니다');
+            const dup = state.wikis.find((w) => w.id !== doc.id && w.title.toLowerCase() === title.toLowerCase());
+            if (dup) { showToast('같은 제목의 문서가 이미 있습니다.', true); return; }
+            const fields = { title, categories, body, image: pendingWikiImageData, editSummary: summary };
+            if (SHARED) {
+              const res = await store.updateWiki(doc.id, doc.revision, {
+                title, categories, body, image: pendingWikiImageData || '', last_editor: editor, edit_summary: summary
+              });
+              if (!res.ok) {
+                showToast('그사이 다른 사람이 이 문서를 고쳤습니다. 내 편집 내용은 편집창에 남아 있으니 복사해 두고 새로고침하세요.', true);
+                return;
+              }
+              Object.assign(doc, fields, { revision: res.revision, updatedAt: res.updatedAt, lastEditor: editor });
+            } else {
+              applyLocalWikiRevision(doc, fields, editor, now);
+            }
+            currentWikiId = doc.id;
+            showToast(`"${title}" 문서를 저장했습니다.`);
+          } else {
+            const dup = state.wikis.find((w) => w.title.toLowerCase() === title.toLowerCase());
+            if (dup) { showToast('같은 제목의 문서가 이미 있습니다.', true); return; }
+            const newDoc = {
+              id: newId('w_'),
+              title,
+              categories,
+              likes: 1,
+              image: pendingWikiImageData,
+              updatedAt: now,
+              lastEditor: editor,
+              editSummary: summary,
+              revision: 1,
+              body,
+              history: []
+            };
+            await store.createWiki(newDoc);
+            state.wikis.unshift(newDoc);
+            state.likedWikis[newDoc.id] = true;
+            currentWikiId = newDoc.id;
+            showToast(`새 위키 문서 "${title}"를 만들었습니다!`);
+          }
+          wikiEditingMode = false;
+          saveState();
+          renderWikiSidebarAndDoc();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          reportWriteError(err, '문서를 저장하지 못했습니다. 편집 내용은 그대로 남아 있습니다.');
+        } finally {
+          wikiSaving = false;
+          saveBtn.classList.remove('opacity-60');
+        }
+      });
+
+      document.getElementById('confirmCreateMissingWikiBtn').addEventListener('click', () => {
+        document.getElementById('missingWikiModal').classList.add('hidden');
+        switchTab('wiki');
+        openWikiEditor(null, pendingMissingWikiTitle);
+      });
+
+      // Board controls
+      document.getElementById('boardNewPostBtn').addEventListener('click', openNewPostModal);
+      document.getElementById('boardBackToListBtn').addEventListener('click', () => {
+        currentPostId = null;
+        renderBoardList();
+      });
+      document.getElementById('boardSearchInput').addEventListener('input', renderBoardList);
+      document.getElementById('boardSortSelect').addEventListener('change', (e) => {
+        currentBoardSort = e.target.value;
+        renderBoardList();
+      });
+
+      document.getElementById('commentModeAnonBtn').addEventListener('click', () => {
+        commentComposerMode = 'anon';
+        syncCommentComposerUI();
+      });
+      document.getElementById('commentModeNickBtn').addEventListener('click', () => {
+        commentComposerMode = 'nick';
+        syncCommentComposerUI();
+      });
+
+      let commentSending = false;
+      document.getElementById('submitCommentBtn').addEventListener('click', async () => {
+        if (commentSending) return;
+        const post = state.posts.find((p) => p.id === currentPostId);
+        if (!post) return;
+        const bodyEl = document.getElementById('commentBodyInput');
+        const body = bodyEl.value.trim();
+        if (!body) { showToast('댓글 내용을 입력해주세요.', true); return; }
+        if (SHARED && syncStatus !== 'ok') { showToast('공유 서버에 연결되지 않아 등록할 수 없습니다.', true); return; }
+        const nick = document.getElementById('commentNickInput').value.trim();
+        const forceNewAnon = document.getElementById('commentNewAnonCheckbox').checked;
+
+        commentSending = true;
+        try {
+          const cm = await store.addComment(post, null, body, commentComposerMode, nick, forceNewAnon);
+          cm.replies = [];
+          post.comments.push(cm);
+          bodyEl.value = '';
+          document.getElementById('commentNewAnonCheckbox').checked = false;
+          saveState();
+          renderBoardDetail();
+          showToast(`${cm.author}(으)로 댓글을 등록했습니다.`);
+        } catch (err) {
+          reportWriteError(err, '댓글을 등록하지 못했습니다.');
+        } finally {
+          commentSending = false;
+        }
+      });
+
+      document.getElementById('postAuthorAnonBtn').addEventListener('click', () => {
+        postComposerMode = 'anon';
+        syncPostModalAuthorUI();
+      });
+      document.getElementById('postAuthorNickBtn').addEventListener('click', () => {
+        postComposerMode = 'nick';
+        syncPostModalAuthorUI();
+      });
+
+      document.getElementById('newPostPollToggle').addEventListener('change', (e) => {
+        document.getElementById('newPostPollFields').classList.toggle('hidden', !e.target.checked);
+        if (e.target.checked) document.getElementById('newPostPollQuestion').focus();
+      });
+      document.getElementById('newPostPollAddOpt').addEventListener('click', () => {
+        if (pollDraftOptions.length >= 6) return;
+        pollDraftOptions.push('');
+        renderPollOptionInputs();
+        const inputs = document.querySelectorAll('#newPostPollOptions [data-poll-opt]');
+        inputs[inputs.length - 1].focus();
+      });
+      document.getElementById('newPostPollOptions').addEventListener('input', (e) => {
+        const i = e.target.dataset.pollOpt;
+        if (i !== undefined) pollDraftOptions[Number(i)] = e.target.value;
+      });
+      document.getElementById('newPostPollOptions').addEventListener('click', (e) => {
+        const rm = e.target.closest('[data-poll-opt-remove]');
+        if (!rm) return;
+        pollDraftOptions.splice(Number(rm.dataset.pollOptRemove), 1);
+        renderPollOptionInputs();
+      });
+
+      let postSending = false;
+      document.getElementById('submitNewPostBtn').addEventListener('click', async () => {
+        if (postSending) return;
+        const category = document.getElementById('newPostCategory').value;
+        const title = document.getElementById('newPostTitle').value.trim();
+        const body = document.getElementById('newPostBody').value.trim();
+        const nick = document.getElementById('newPostNickInput').value.trim();
+
+        if (!title || !body) {
+          showToast('제목과 내용을 모두 입력해주세요.', true);
+          return;
+        }
+        if (SHARED && syncStatus !== 'ok') {
+          showToast('공유 서버에 연결되지 않아 게시할 수 없습니다.', true);
+          return;
+        }
+
+        let poll = null;
+        if (document.getElementById('newPostPollToggle').checked) {
+          const opts = pollDraftOptions.map((o) => o.trim()).filter(Boolean);
+          if (opts.length < 2) {
+            showToast('투표 선택지를 2개 이상 입력해주세요.', true);
+            return;
+          }
+          poll = { question: document.getElementById('newPostPollQuestion').value.trim() || '투표', options: opts };
+        }
+
+        const isAnon = postComposerMode === 'anon';
+        const author = isAnon ? '익명' : (nick || state.user.nickname || '방문자');
+        if (!isAnon && nick) state.user.nickname = nick;
+
+        const newPost = {
+          id: newId('p_'),
+          category,
+          title,
+          body,
+          image: pendingPostImageData,
+          author,
+          isAnon,
+          authorSessionId: state.user.sessionId,
+          createdAt: formatNow(),
+          likes: 1,
+          anonMap: isAnon ? { [state.user.sessionId]: 0 } : {},
+          nextAnonNum: 1,
+          poll,
+          pollCounts: poll ? poll.options.map(() => 0) : [],
+          comments: []
+        };
+
+        postSending = true;
+        const btn = document.getElementById('submitNewPostBtn');
+        btn.classList.add('opacity-60');
+        try {
+          await store.createPost(newPost);
+        } catch (err) {
+          reportWriteError(err, '게시글을 등록하지 못했습니다. 이미지가 너무 크면 줄여서 다시 시도해주세요.');
+          return;
+        } finally {
+          postSending = false;
+          btn.classList.remove('opacity-60');
+        }
+
+        state.posts.unshift(newPost);
+        state.likedPosts[newPost.id] = true;
+        saveState();
+        document.getElementById('newPostModal').classList.add('hidden');
+        stageActiveIdx = 0;
+        if (currentTab === 'home') {
+          renderHome();
+        } else {
+          currentPostId = newPost.id;
+          switchTab('board');
+        }
+        showToast('새 게시글이 등록되었습니다!');
+      });
+
+      // Profile Modal
+      document.getElementById('openProfileModalBtn').addEventListener('click', () => {
+        document.getElementById('profileNicknameInput').value = state.user.nickname || '';
+        syncProfileModalUI();
+        document.getElementById('profileModal').classList.remove('hidden');
+        refreshIcons();
+      });
+      document.getElementById('profileModeAnonBtn').addEventListener('click', () => {
+        state.user.mode = 'anon';
+        syncProfileModalUI();
+      });
+      document.getElementById('profileModeNickBtn').addEventListener('click', () => {
+        state.user.mode = 'nick';
+        syncProfileModalUI();
+      });
+      document.getElementById('saveProfileBtn').addEventListener('click', () => {
+        const val = document.getElementById('profileNicknameInput').value.trim();
+        if (val) state.user.nickname = val;
+        commentComposerMode = state.user.mode;
+        saveState();
+        updateHeaderIdentity();
+        document.getElementById('profileModal').classList.add('hidden');
+        if (currentTab === 'board' && currentPostId) syncCommentComposerUI();
+        showToast('작성자 설정이 저장되었습니다.');
+      });
+
+      let resetArmed = false;
+      let resetArmTimer = null;
+      document.getElementById('resetDemoDataBtn').addEventListener('click', () => {
+        const btn = document.getElementById('resetDemoDataBtn');
+        if (!resetArmed) {
+          resetArmed = true;
+          btn.textContent = SHARED ? '한 번 더 누르면 내 설정 초기화' : '한 번 더 누르면 전부 삭제됩니다';
+          resetArmTimer = setTimeout(() => {
+            resetArmed = false;
+            btn.textContent = SHARED ? '내 브라우저 설정 초기화' : '모든 데이터 초기화';
+          }, 4000);
+          return;
+        }
+        clearTimeout(resetArmTimer);
+        resetArmed = false;
+        btn.textContent = SHARED ? '내 브라우저 설정 초기화' : '모든 데이터 초기화';
+        const keepWikis = state.wikis;
+        const keepPosts = state.posts;
+        state = getInitialData();
+        if (SHARED) { state.wikis = keepWikis; state.posts = keepPosts; }
+        saveState();
+        currentWikiId = state.wikis[0] ? state.wikis[0].id : null;
+        currentPostId = null;
+        wikiEditingMode = false;
+        stageActiveIdx = 0;
+        commentComposerMode = state.user.mode;
+        applyTheme();
+        updateHeaderIdentity();
+        document.getElementById('profileModal').classList.add('hidden');
+        switchTab('home');
+        showToast(SHARED ? '이 브라우저의 설정을 초기화했습니다.' : '모든 데이터를 초기화했습니다.');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeModal).classList.add('hidden');
+        });
+      });
+
+      document.getElementById('closeFootnotePopoverBtn').addEventListener('click', () => {
+        document.getElementById('footnotePopover').classList.add('hidden');
+      });
+
+      // Global Delegated Click Handler
+      document.addEventListener('click', (e) => {
+        if (!gSearch.contains(e.target) && !gResults.contains(e.target)) {
+          gResults.classList.add('hidden');
+        }
+        const fnPop = document.getElementById('footnotePopover');
+        if (!fnPop.contains(e.target) && !e.target.closest('.wiki-footnote-ref')) {
+          fnPop.classList.add('hidden');
+        }
+
+        if (e.target.closest('[data-open-new-post]')) {
+          openNewPostModal();
+          return;
+        }
+        if (e.target.closest('[data-open-new-wiki]')) {
+          switchTab('wiki');
+          openWikiEditor(null, '');
+          return;
+        }
+
+        const pollBtn = e.target.closest('[data-poll-vote]');
+        if (pollBtn) {
+          castVote(pollBtn.dataset.pollPost, Number(pollBtn.dataset.pollVote));
+          return;
+        }
+
+        // Post like toggle
+        const postLikeBtn = e.target.closest('[data-toggle-post-like]');
+        if (postLikeBtn) {
+          e.stopPropagation();
+          togglePostLike(postLikeBtn.dataset.togglePostLike);
+          return;
+        }
+
+        // 3D Stage dot click
+        const dotBtn = e.target.closest('[data-stage-dot]');
+        if (dotBtn) {
+          stageActiveIdx = Number(dotBtn.dataset.stageDot);
+          renderStageCardsOnly();
+          startStageRotation();
+          return;
+        }
+
+        // 3D Stage card click (side card rotates to front; center card opens post!)
+        const stageCard = e.target.closest('[data-stage-idx]');
+        if (stageCard) {
+          const idx = Number(stageCard.dataset.stageIdx);
+          if (idx !== stageActiveIdx) {
+            stageActiveIdx = idx;
+            renderStageCardsOnly();
+            startStageRotation();
+          } else {
+            openPost(stageCard.dataset.stagePost);
+          }
+          return;
+        }
+
+        const openPostEl = e.target.closest('[data-open-post]');
+        if (openPostEl) {
+          gResults.classList.add('hidden');
+          openPost(openPostEl.dataset.openPost);
+          return;
+        }
+
+        const openWikiEl = e.target.closest('[data-open-wiki]');
+        if (openWikiEl) {
+          gResults.classList.add('hidden');
+          openWikiById(openWikiEl.dataset.openWiki);
+          return;
+        }
+
+        const selectWikiEl = e.target.closest('[data-select-wiki]');
+        if (selectWikiEl) {
+          currentWikiId = selectWikiEl.dataset.selectWiki;
+          wikiEditingMode = false;
+          renderWikiSidebarAndDoc();
+          return;
+        }
+
+        const wikiCatBtn = e.target.closest('[data-wiki-cat]');
+        if (wikiCatBtn) {
+          wikiCategoryFilter = wikiCatBtn.dataset.wikiCat;
+          renderWikiSidebarAndDoc();
+          return;
+        }
+
+        const wikiLinkEl = e.target.closest('[data-wiki-link]');
+        if (wikiLinkEl) {
+          openWikiByTitle(wikiLinkEl.dataset.wikiLink);
+          return;
+        }
+
+        const jumpSecEl = e.target.closest('[data-jump-sec]');
+        if (jumpSecEl) {
+          const target = document.getElementById(jumpSecEl.dataset.jumpSec);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        if (e.target.closest('[data-scroll-toc]')) {
+          const toc = document.getElementById('wikiTocBox');
+          if (toc) toc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const fnBtn = e.target.closest('.wiki-footnote-ref');
+        if (fnBtn) {
+          const num = Number(fnBtn.dataset.fnNum);
+          const rawFns = document.getElementById('wikiViewerCard').dataset.footnotes;
+          try {
+            const list = JSON.parse(rawFns || '[]');
+            const item = list.find((f) => f.num === num);
+            if (item) {
+              const pop = document.getElementById('footnotePopover');
+              document.getElementById('footnotePopoverTitle').textContent = `각주 [${num}]`;
+              document.getElementById('footnotePopoverBody').textContent = item.text;
+              const rect = fnBtn.getBoundingClientRect();
+              pop.style.top = Math.min(window.innerHeight - 120, rect.bottom + 8) + 'px';
+              pop.style.left = Math.min(window.innerWidth - 290, Math.max(12, rect.left - 40)) + 'px';
+              pop.classList.remove('hidden');
+              refreshIcons();
+            }
+          } catch (err) {}
+          return;
+        }
+
+        const restoreBtn = e.target.closest('[data-restore-version]');
+        if (restoreBtn) {
+          restoreWikiVersion(Number(restoreBtn.dataset.restoreVersion));
+          return;
+        }
+
+        const boardCatBtn = e.target.closest('[data-board-cat]');
+        if (boardCatBtn) {
+          currentBoardCategory = boardCatBtn.dataset.boardCat;
+          renderBoardList();
+          return;
+        }
+
+        const commentLikeBtn = e.target.closest('[data-toggle-comment-like]');
+        if (commentLikeBtn) {
+          toggleCommentLike(commentLikeBtn.dataset.toggleCommentLike);
+          return;
+        }
+
+        const openReplyBtn = e.target.closest('[data-open-reply]');
+        if (openReplyBtn) {
+          const cid = openReplyBtn.dataset.openReply;
+          activeReplyCommentId = activeReplyCommentId === cid ? null : cid;
+          renderBoardDetail();
+          return;
+        }
+
+        if (e.target.closest('[data-cancel-reply]')) {
+          activeReplyCommentId = null;
+          renderBoardDetail();
+          return;
+        }
+
+        const submitReplyBtn = e.target.closest('[data-submit-reply]');
+        if (submitReplyBtn) {
+          submitReply(submitReplyBtn.dataset.submitReply);
+          return;
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.classList.contains('reply-mode-radio')) {
+          const cid = e.target.dataset.replyCid;
+          const isNick = e.target.value === 'nick';
+          const nickEl = document.getElementById(`replyNick_${cid}`);
+          const newAnonWrap = document.getElementById(`replyNewAnonWrap_${cid}`);
+          if (nickEl) nickEl.classList.toggle('hidden', !isNick);
+          if (newAnonWrap) newAnonWrap.classList.toggle('hidden', isNick);
+        }
+      });
+
+      // Mobile search: reuse global search logic
+      const mSearch = document.getElementById('mobileSearchInput');
+      const mResults = document.getElementById('mobileSearchResults');
+      document.getElementById('mobileSearchToggle').addEventListener('click', () => {
+        const row = document.getElementById('mobileSearchRow');
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) mSearch.focus();
+      });
+      mSearch.addEventListener('input', () => {
+        const html = buildSearchResultsHtml(mSearch.value);
+        mResults.innerHTML = html;
+        mResults.classList.toggle('hidden', !html);
+      });
+      mResults.addEventListener('click', (e) => {
+        if (e.target.closest('[data-open-post],[data-open-wiki]')) {
+          document.getElementById('mobileSearchRow').classList.add('hidden');
+          mSearch.value = '';
+          mResults.classList.add('hidden');
+        }
+      });
+
+      // Keyboard: Esc closes modals, ←/→ turns the stage
+      const MODAL_IDS = ['newPostModal', 'wikiHistoryModal', 'missingWikiModal', 'profileModal'];
+      MODAL_IDS.forEach((id) => {
+        const m = document.getElementById(id);
+        m.addEventListener('mousedown', (e) => { if (e.target === m) m.classList.add('hidden'); });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          MODAL_IDS.forEach((id) => document.getElementById(id).classList.add('hidden'));
+          document.getElementById('footnotePopover').classList.add('hidden');
+          return;
+        }
+        if (currentTab !== 'home' || userIsTyping()) return;
+        if (MODAL_IDS.some((id) => !document.getElementById(id).classList.contains('hidden'))) return;
+        if (e.key === 'ArrowLeft') document.getElementById('stagePrevBtn').click();
+        if (e.key === 'ArrowRight') document.getElementById('stageNextBtn').click();
+      });
+
+      // Init
+      applyTheme();
+      updateHeaderIdentity();
+      document.getElementById('resetDemoDataBtn').textContent = SHARED ? '내 브라우저 설정 초기화' : '모든 데이터 초기화';
+      switchTab('home');
+      initStorage();
+    })();
+  </script>
+</body>
+</html>
