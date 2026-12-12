@@ -3503,7 +3503,17 @@
         try {
           await store.createPost(newPost);
         } catch (err) {
-          reportWriteError(err, '게시글을 등록하지 못했습니다. 이미지가 너무 크면 줄여서 다시 시도해주세요.');
+          // 실패 원인을 구분해서 안내 (예전에는 모두 '이미지가 크다'고만 나왔음)
+          const msg = String((err && (err.message || err.details)) || '');
+          let why = '게시글을 등록하지 못했습니다. 잠시 후 다시 시도해주세요.';
+          if (err && (err.code === '23514' || err.code === 'PGRST204' || /category|wiki_ref|check constraint/i.test(msg))) {
+            why = newPost.category === '토론'
+              ? '토론 글을 저장할 준비가 아직 안 됐어요. 운영자가 Supabase에서 discussion-setup.sql을 실행해야 합니다.'
+              : '저장 형식이 맞지 않아 등록하지 못했습니다. 운영자에게 알려주세요.';
+          } else if (pendingPostImageData && (err && (err.code === '22001' || /too large|payload|413/i.test(msg)))) {
+            why = '이미지가 너무 커서 등록하지 못했습니다. 더 작은 이미지로 다시 시도해주세요.';
+          }
+          reportWriteError(err, why);
           return;
         } finally {
           postSending = false;
