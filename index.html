@@ -359,6 +359,12 @@
           <span id="headerIdentityLabel" class="max-w-[84px] truncate">익명 모드</span>
         </button>
 
+        <!-- 주머니쥐 인증 -->
+        <button id="openAdminModalBtn" type="button" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition-colors bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border-parchment-200 dark:border-obsidian-700" title="주머니쥐(운영자) 인증">
+          <i data-lucide="shield" class="w-4 h-4 text-brass-600 dark:text-brass-400"></i>
+          <span id="adminHeaderLabel" class="hidden sm:inline">주머니쥐 인증</span>
+        </button>
+
         <!-- Theme Toggle -->
         <button id="themeToggleBtn" type="button" class="p-2 rounded-lg bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 transition-colors" title="라이트/다크 모드 전환" aria-label="테마 전환">
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-brass-300"></i>
@@ -469,7 +475,7 @@
           <div class="flex items-center justify-between">
             <h2 class="text-base sm:text-lg font-bold flex items-center gap-2">
               <i data-lucide="book-marked" class="w-4 h-4 text-brass-500"></i>
-              <span>위키 문서 아카이브</span>
+              <span>인기 상품</span>
             </h2>
             <button id="homeGoWikiBtn" type="button" class="text-xs font-semibold text-brass-600 dark:text-brass-400 hover:underline flex items-center gap-1">
               <span>위키 전체보기</span>
@@ -585,18 +591,22 @@
             </div>
 
             <!-- Live widgets -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
-                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-500"></i>정식 수출 상품</div>
+                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="package" class="w-4 h-4 text-brass-500"></i>인기 상품</div>
                 <div id="frontOfficialList" class="space-y-0.5"></div>
               </div>
               <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
-                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-violet-500"></i>새로 들어온 상품</div>
+                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="map" class="w-4 h-4 text-sky-500"></i>시장 조사</div>
                 <div id="frontNewList" class="space-y-0.5"></div>
               </div>
               <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
                 <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="history" class="w-4 h-4 text-brass-500"></i>최근 바뀐 문서</div>
                 <div id="frontRecentList" class="space-y-0.5"></div>
+              </div>
+              <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
+                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-500"></i>공식 설정</div>
+                <div id="frontSettingList" class="space-y-0.5"></div>
               </div>
             </div>
           </article>
@@ -637,6 +647,7 @@
                   <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
                   <span>토론 <span id="wikiDiscussCount">0</span></span>
                 </button>
+                <span id="wikiAdminBtns" class="contents"></span>
                 <button id="wikiHistoryBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 flex items-center gap-1.5 transition-colors">
                   <i data-lucide="history" class="w-3.5 h-3.5"></i>
                   <span>이력</span>
@@ -691,10 +702,12 @@
               </div>
               <div>
                 <label for="wikiEditCategoryInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">분류 (쉼표로 구분)</label>
-                <input id="wikiEditCategoryInput" type="text" placeholder="공식, 오파츠, 인물" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+                <input id="wikiEditCategoryInput" type="text" placeholder="상품, 오파츠, 인물" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
                 <div class="flex flex-wrap gap-1.5 mt-1.5">
                   <button type="button" id="addOfficialChip" data-add-cat="공식" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25">+ 공식</button>
                   <button type="button" data-add-cat="독자 창작" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25">+ 독자 창작</button>
+                  <button type="button" data-add-cat="상품" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25">+ 상품</button>
+                  <button type="button" data-add-cat="시장 조사" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25">+ 시장 조사</button>
                 </div>
               </div>
             </div>
@@ -722,7 +735,7 @@
             </details>
             <div id="wikiOfficialWarn" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
               <i data-lucide="badge-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
-              <span>정식 수출 상품입니다. 오타나 문장 다듬기는 괜찮지만, 설정을 바꾸려면 게시판에서 먼저 이야기해 주세요.</span>
+              <span>공식 설정 문서입니다. 오타나 문장 다듬기는 괜찮지만, 설정을 바꾸려면 게시판에서 먼저 토론해 주세요.</span>
             </div>
 
             <!-- Wiki Image Attachment -->
@@ -901,6 +914,46 @@
 
   <!-- ==================== MODALS ==================== -->
 
+  <!-- 주머니쥐 인증 모달 -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-obsidian-900 border border-brass-500/40 shadow-2xl p-5 sm:p-6 space-y-4 modal-panel">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold flex items-center gap-2"><i data-lucide="shield" class="w-5 h-5 text-brass-500"></i><span>주머니쥐 인증</span></h3>
+        <button type="button" data-close-modal="adminModal" class="p-1 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800" aria-label="닫기"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="adminOffWrap" class="space-y-3">
+        <p class="text-xs text-slate-500 dark:text-slate-400">운영자 비밀번호를 입력하면 게시글·댓글 수정과 삭제, 위키 문서 삭제, 공식 태그와 공지 고정을 쓸 수 있어요. 비밀번호는 서버에서 확인합니다.</p>
+        <input id="adminCodeInput" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" class="w-full px-3 py-2.5 text-base rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500 tracking-widest" />
+        <button id="adminLoginBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 transition-colors">인증하기</button>
+      </div>
+      <div id="adminOnWrap" class="hidden space-y-3">
+        <div class="px-4 py-3 rounded-xl bg-brass-500/15 text-brass-700 dark:text-brass-300 text-sm font-bold flex items-center gap-2"><i data-lucide="badge-check" class="w-4 h-4"></i>주머니쥐로 인증됨</div>
+        <ul class="text-xs text-slate-600 dark:text-parchment-200 space-y-1 list-disc pl-5">
+          <li>게시글·댓글: 글 아래의 수정 / 삭제 버튼</li>
+          <li>위키: 문서 위의 공식 지정 / 삭제 버튼</li>
+          <li>공지: 글쓰기 창의 "공지로 고정", 글 아래 "공지로 고정"</li>
+        </ul>
+        <button id="adminLogoutBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700">인증 해제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 운영자 수정 모달 (게시글·댓글) -->
+  <div id="adminEditModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-obsidian-900 border border-brass-500/40 shadow-2xl p-5 sm:p-6 space-y-3 modal-panel">
+      <div class="flex items-center justify-between">
+        <h3 id="adminEditHeading" class="text-lg font-bold">수정</h3>
+        <button type="button" data-close-modal="adminEditModal" class="p-1 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-800" aria-label="닫기"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="adminEditTitle" type="text" maxlength="120" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+      <textarea id="adminEditBody" rows="7" class="w-full p-3 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500"></textarea>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="adminEditModal" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-500 hover:bg-parchment-100 dark:hover:bg-obsidian-800">취소</button>
+        <button id="adminEditSaveBtn" type="button" class="px-5 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- New Post Modal (with Image Upload!) -->
   <div id="newPostModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-2xl p-5 sm:p-6 space-y-4 modal-panel my-auto">
@@ -979,7 +1032,13 @@
         </div>
 
         <div>
-          <label for="newPostBody" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">내용</label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="newPostBody" class="block text-xs font-semibold text-slate-500 dark:text-slate-400">내용</label>
+            <span class="flex items-center gap-1">
+              <button type="button" data-post-insert="link" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-parchment-100 dark:bg-obsidian-800 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500">외부 링크</button>
+              <button type="button" data-post-insert="wiki" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-parchment-100 dark:bg-obsidian-800 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500 text-brass-600 dark:text-brass-300">[[위키 문서]]</button>
+            </span>
+          </div>
           <textarea id="newPostBody" rows="5" placeholder="내용을 입력하세요..." class="w-full p-3 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500"></textarea>
         </div>
 
@@ -1061,19 +1120,6 @@
         <div>
           <label for="profileNicknameInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">내 닉네임</label>
           <input id="profileNicknameInput" type="text" maxlength="16" placeholder="사용할 닉네임을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
-        </div>
-        <div class="pt-3 border-t border-parchment-200 dark:border-obsidian-700 space-y-2">
-          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="shield" class="w-3.5 h-3.5 text-brass-500"></i><span>운영자</span>
-          </div>
-          <div id="adminOffWrap" class="flex gap-1.5">
-            <input id="adminCodeInput" type="password" autocomplete="off" placeholder="관리자 비밀번호" class="flex-1 px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
-            <button id="adminLoginBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700">확인</button>
-          </div>
-          <div id="adminOnWrap" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-brass-500/15 text-brass-700 dark:text-brass-300 text-xs font-bold">
-            <span>관리자 모드 켜짐 · 공지 고정 가능</span>
-            <button id="adminLogoutBtn" type="button" class="underline font-semibold">끄기</button>
-          </div>
         </div>
       </div>
       <div class="flex items-center justify-between pt-3 border-t border-parchment-200 dark:border-obsidian-700">
@@ -1323,6 +1369,12 @@
           });
           await fetchAllRemote();
           setSyncStatus('ok');
+          if (adminCode) {
+            // 저장된 인증이 아직 유효한지 조용히 확인 (비밀번호가 바뀌었으면 해제)
+            sb.rpc('check_admin', { p_code: adminCode }).then(({ data, error }) => {
+              if (!error && data !== true) { adminLogout(); syncAdminUI(); rerenderCurrent(); }
+            });
+          }
         } catch (err) {
           console.error('[오파츠 상점] 공유 저장소 연결 실패:', err);
           setSyncStatus('error');
@@ -2013,7 +2065,16 @@
             </button>
           `;
         } else {
-          const topWikis = [...state.wikis].sort((a, b) => b.likes - a.likes).slice(0, 4);
+          const topWikis = state.wikis.filter((w) => docType(w) === 'product').sort((a, b) => b.likes - a.likes).slice(0, 4);
+          if (topWikis.length === 0) {
+            wikiGrid.innerHTML = `
+              <button type="button" data-open-new-wiki="true" class="w-full p-6 rounded-2xl border-2 border-dashed border-parchment-300 dark:border-obsidian-700 hover:border-brass-500/60 bg-white/60 dark:bg-obsidian-900/50 flex flex-col items-center justify-center gap-2 text-center transition-colors min-h-[132px]">
+                <i data-lucide="package-plus" class="w-5 h-5 text-brass-500/70"></i>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">첫 상품 등록하기</span>
+              </button>`;
+            refreshIcons();
+            return;
+          }
           wikiGrid.innerHTML = topWikis.map((w) => `
             <button type="button" data-open-wiki="${w.id}" class="w-full text-left p-3.5 rounded-2xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500/60 flex items-center justify-between gap-3 transition-all">
               <div class="flex items-center gap-3 min-w-0">
@@ -2075,8 +2136,25 @@
         ].join('\n')
       };
 
+      // '공식'은 공식 설정이라는 표시일 뿐, 문서 종류(상품/시장 조사/설정)와는 별개입니다.
       function isOfficial(doc) {
         return !!doc && (doc.categories || []).includes('공식');
+      }
+      // 문서 종류: 분류에 '상품'/'시장 조사'가 있으면 그걸 따르고, 없으면 양식으로 짐작
+      function docType(doc) {
+        const c = (doc && doc.categories) || [];
+        if (c.includes('시장 조사')) return 'research';
+        if (c.includes('상품')) return 'product';
+        const b = (doc && doc.body) || '';
+        if (/\{\{정보\|조사 지역=/.test(b)) return 'research';
+        if (/\{\{정보\|원산지=/.test(b)) return 'product';
+        return 'setting';
+      }
+      function matchesWikiCat(doc, cat) {
+        if (cat === '전체') return true;
+        if (cat === '상품') return docType(doc) === 'product';
+        if (cat === '시장 조사') return docType(doc) === 'research';
+        return (doc.categories || []).includes(cat);
       }
 
       function renderWikiFront() {
@@ -2086,32 +2164,38 @@
             <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(extra)}</span>
           </button>`;
         const empty = (msg) => `<div class="text-xs text-slate-400 py-3">${msg}</div>`;
-        const official = state.wikis.filter(isOfficial).sort((a, b) => b.likes - a.likes).slice(0, 8);
-        const fresh = state.wikis.filter((w) => !isOfficial(w)).sort((a, b) => String(b.id).localeCompare(String(a.id))).slice(0, 8);
+        const products = state.wikis.filter((w) => docType(w) === 'product').sort((a, b) => b.likes - a.likes || String(b.id).localeCompare(String(a.id))).slice(0, 8);
+        const research = state.wikis.filter((w) => docType(w) === 'research').sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 8);
+        const settings = state.wikis.filter((w) => docType(w) === 'setting' && isOfficial(w)).sort((a, b) => a.title.localeCompare(b.title, 'ko')).slice(0, 8);
         const recent = [...state.wikis].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 8);
-        document.getElementById('frontOfficialList').innerHTML = official.length ? official.map((w) => link(w, '♥ ' + w.likes)).join('') : empty('아직 정식 수출된 상품이 없습니다.');
-        document.getElementById('frontNewList').innerHTML = fresh.length ? fresh.map((w) => link(w, w.lastEditor)).join('') : empty('첫 상품을 등록해 보세요.');
+        document.getElementById('frontOfficialList').innerHTML = products.length ? products.map((w) => link(w, (isOfficial(w) ? '공식 · ' : '') + '♥ ' + w.likes)).join('') : empty('첫 상품을 등록해 보세요.');
+        document.getElementById('frontNewList').innerHTML = research.length ? research.map((w) => link(w, w.lastEditor)).join('') : empty('아직 시장 조사 문서가 없습니다.');
+        document.getElementById('frontSettingList').innerHTML = settings.length ? settings.map((w) => link(w, '공식')).join('') : empty('아직 공식 설정 문서가 없습니다.');
         document.getElementById('frontRecentList').innerHTML = recent.length ? recent.map((w) => link(w, relTime(w.updatedAt))).join('') : empty('아직 문서가 없습니다.');
       }
 
       function renderWikiSidebarAndDoc() {
         const searchTerm = (document.getElementById('wikiSearchInput').value || '').trim().toLowerCase();
 
-        const catSet = new Set(['전체', '공식', '독자 창작']);
+        const catSet = new Set(['전체', '상품', '시장 조사', '공식', '독자 창작']);
         state.wikis.forEach((w) => (w.categories || []).forEach((c) => catSet.add(c)));
         document.getElementById('wikiCategoryFilters').innerHTML = [...catSet].map((cat) => {
           const active = wikiCategoryFilter === cat;
-          const n = cat === '전체' ? state.wikis.length : state.wikis.filter((w) => (w.categories || []).includes(cat)).length;
+          const n = state.wikis.filter((w) => matchesWikiCat(w, cat)).length;
           const tone = cat === '공식'
             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
             : cat === '독자 창작'
               ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25'
+              : cat === '상품'
+                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25'
+                : cat === '시장 조사'
+                  ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 hover:bg-sky-500/25'
               : 'bg-parchment-100 dark:bg-obsidian-850 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200 dark:hover:bg-obsidian-800';
           return `<button type="button" data-wiki-cat="${escapeHtml(cat)}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${active ? 'bg-brass-500 text-obsidian-950' : tone}">${escapeHtml(cat)} <span class="opacity-60">${n}</span></button>`;
         }).join('');
 
         const filtered = state.wikis.filter((w) => {
-          const matchesCat = wikiCategoryFilter === '전체' || (w.categories || []).includes(wikiCategoryFilter);
+          const matchesCat = matchesWikiCat(w, wikiCategoryFilter);
           const matchesSearch = !searchTerm || w.title.toLowerCase().includes(searchTerm) || (w.categories || []).some((c) => c.toLowerCase().includes(searchTerm));
           return matchesCat && matchesSearch;
         });
@@ -2194,6 +2278,9 @@
           : 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-parchment-100 dark:bg-obsidian-800 border-parchment-200 dark:border-obsidian-700 hover:border-rose-400 transition-all flex items-center gap-1.5';
         document.getElementById('wikiLikeCount').textContent = doc.likes;
         document.getElementById('wikiDiscussCount').textContent = state.posts.filter((p) => p.wikiRef === doc.id).length;
+        document.getElementById('wikiAdminBtns').innerHTML = isAdmin() ? `
+          <button type="button" data-toggle-official="${escapeHtml(doc.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-colors ${isOfficial(doc) ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/20'}"><i data-lucide="badge-check" class="w-3.5 h-3.5"></i><span>${isOfficial(doc) ? '공식 해제' : '공식 지정'}</span></button>
+          <button type="button" data-admin-del="wiki" data-id="${escapeHtml(doc.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-500/50 text-rose-500 hover:bg-rose-500/10 flex items-center gap-1.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>삭제</span></button>` : '';
 
         const parsed = parseWikiMarkup(doc.body);
 
@@ -2305,7 +2392,7 @@
           heading.innerHTML = `<i data-lucide="file-plus-2" class="w-5 h-5 text-brass-500"></i><span>새 위키 문서 만들기</span>`;
           titleInput.value = prefillTitle || '';
           bodyInput.value = WIKI_TEMPLATES[templateKey] || WIKI_TEMPLATES.product;
-          catInput.value = '독자 창작';
+          catInput.value = templateKey === 'research' ? '독자 창작, 시장 조사' : '독자 창작, 상품';
           sumInput.value = '';
           urlInput.value = '';
           syncWikiImagePreview('');
@@ -2360,14 +2447,20 @@
       }
 
       // ==================== ADMIN / NOTICE ====================
-      // 관리자 비밀번호는 이 브라우저(sessionStorage)에만 보관하고, 실제 확인은 서버가 합니다.
+      // 비밀번호는 코드에 없고 Supabase(check_admin)가 확인합니다. 인증한 브라우저에만 저장돼 새로고침해도 유지됩니다.
       let adminCode = '';
-      try { adminCode = sessionStorage.getItem('ooparts_admin') || ''; } catch (e) {}
+      try {
+        adminCode = localStorage.getItem('ooparts_admin') || sessionStorage.getItem('ooparts_admin') || '';
+      } catch (e) {}
       function isAdmin() { return !!adminCode; }
 
       function syncAdminUI() {
         document.getElementById('adminOffWrap').classList.toggle('hidden', isAdmin());
         document.getElementById('adminOnWrap').classList.toggle('hidden', !isAdmin());
+        const hb = document.getElementById('openAdminModalBtn');
+        hb.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition-colors ' +
+          (isAdmin() ? 'bg-brass-500 text-obsidian-950 border-brass-500 hover:bg-brass-400' : 'bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border-parchment-200 dark:border-obsidian-700');
+        document.getElementById('adminHeaderLabel').textContent = isAdmin() ? '주머니쥐 ✓' : '주머니쥐 인증';
         document.getElementById('newPostPinWrap').classList.toggle('hidden', !isAdmin());
         document.getElementById('addOfficialChip').classList.toggle('hidden', !isAdmin());
       }
@@ -2381,13 +2474,116 @@
           if (!data) return false;
         }
         adminCode = code;
-        try { sessionStorage.setItem('ooparts_admin', code); } catch (e) {}
+        try { localStorage.setItem('ooparts_admin', code); sessionStorage.removeItem('ooparts_admin'); } catch (e) {}
         return true;
       }
 
       function adminLogout() {
         adminCode = '';
-        try { sessionStorage.removeItem('ooparts_admin'); } catch (e) {}
+        try { localStorage.removeItem('ooparts_admin'); sessionStorage.removeItem('ooparts_admin'); } catch (e) {}
+      }
+
+      // 운영자 전용 서버 함수 호출. 비밀번호가 바뀌었으면 인증을 풀고 알려줌
+      async function adminRpc(name, args) {
+        if (!SHARED) return true;
+        const { data, error } = await sb.rpc(name, Object.assign({ p_code: adminCode }, args));
+        if (error) throw error;
+        if (data !== true) {
+          adminLogout();
+          syncAdminUI();
+          throw new Error('주머니쥐 인증이 풀렸습니다. 다시 인증해 주세요.');
+        }
+        return true;
+      }
+
+      function findComment(post, id) {
+        for (const c of post.comments || []) {
+          if (c.id === id) return { item: c, list: post.comments };
+          const r = (c.replies || []).find((x) => x.id === id);
+          if (r) return { item: r, list: c.replies };
+        }
+        return null;
+      }
+
+      // 삭제는 두 번 눌러야 실행 (실수 방지)
+      const armedDeletes = {};
+      function confirmTwice(key, btn) {
+        if (armedDeletes[key]) { delete armedDeletes[key]; return true; }
+        armedDeletes[key] = true;
+        const old = btn.innerHTML;
+        btn.innerHTML = '한 번 더 누르면 삭제';
+        setTimeout(() => { delete armedDeletes[key]; if (btn.isConnected) btn.innerHTML = old; }, 3000);
+        return false;
+      }
+
+      let adminEditTarget = null;
+      function openAdminEdit(kind, id) {
+        const post = state.posts.find((p) => p.id === currentPostId);
+        if (!post) return;
+        let title = '', body = '';
+        if (kind === 'post') { title = post.title; body = post.body; }
+        else { const f = findComment(post, id); if (!f) return; body = f.item.body; }
+        adminEditTarget = { kind, id };
+        document.getElementById('adminEditHeading').textContent = kind === 'post' ? '게시글 수정' : '댓글 수정';
+        const t = document.getElementById('adminEditTitle');
+        t.classList.toggle('hidden', kind !== 'post');
+        t.value = title;
+        document.getElementById('adminEditBody').value = body;
+        document.getElementById('adminEditModal').classList.remove('hidden');
+        refreshIcons();
+      }
+
+      async function saveAdminEdit() {
+        const tgt = adminEditTarget;
+        const post = state.posts.find((p) => p.id === currentPostId);
+        if (!tgt || !post) return;
+        const body = document.getElementById('adminEditBody').value.trim();
+        const title = document.getElementById('adminEditTitle').value.trim();
+        if (!body || (tgt.kind === 'post' && !title)) { showToast('내용을 비울 수 없습니다.', true); return; }
+        try {
+          if (tgt.kind === 'post') {
+            await adminRpc('admin_update_post', { p_id: post.id, p_title: title, p_body: body });
+            post.title = title; post.body = body;
+          } else {
+            await adminRpc('admin_update_comment', { p_id: tgt.id, p_body: body });
+            const f = findComment(post, tgt.id); if (f) f.item.body = body;
+          }
+          saveState();
+          document.getElementById('adminEditModal').classList.add('hidden');
+          renderBoardDetail();
+          showToast('수정했습니다.');
+        } catch (err) {
+          reportWriteError(err, err && err.message ? err.message : '수정하지 못했습니다.');
+        }
+      }
+
+      async function adminDelete(kind, id) {
+        try {
+          if (kind === 'post') {
+            await adminRpc('admin_delete_post', { p_id: id });
+            state.posts = state.posts.filter((p) => p.id !== id);
+            currentPostId = null;
+            saveState();
+            renderBoardList();
+          } else if (kind === 'comment') {
+            await adminRpc('admin_delete_comment', { p_id: id });
+            const post = state.posts.find((p) => p.id === currentPostId);
+            const f = post && findComment(post, id);
+            if (f) f.list.splice(f.list.indexOf(f.item), 1);
+            saveState();
+            renderBoardDetail();
+          } else if (kind === 'wiki') {
+            await adminRpc('admin_delete_wiki', { p_id: id });
+            state.wikis = state.wikis.filter((w) => w.id !== id);
+            wikiShowFront = true;
+            currentWikiId = state.wikis[0] ? state.wikis[0].id : null;
+            saveState();
+            renderWikiSidebarAndDoc();
+          }
+          showToast('삭제했습니다.');
+        } catch (err) {
+          reportWriteError(err, err && err.message ? err.message : '삭제하지 못했습니다.');
+        }
       }
 
       async function setPinned(post, pinned) {
@@ -2419,7 +2615,7 @@
           doc.categories = next;
           doc.updatedAt = formatNow();
         } else {
-          applyLocalWikiRevision(doc, { categories: next, editSummary: official ? '정식 수출 승인' : '공식 태그 해제' }, getCurrentEditorName(), formatNow());
+          applyLocalWikiRevision(doc, { categories: next, editSummary: official ? '공식 설정 지정' : '공식 설정 해제' }, getCurrentEditorName(), formatNow());
         }
         saveState();
       }
@@ -2517,12 +2713,23 @@
         const w = state.wikis.find((x) => x.id === id);
         return w ? w.title : '삭제되었거나 이름이 바뀐 문서';
       }
-      // 게시글 본문의 [[문서]] / [[문서|표시]] 를 위키 링크로 (나머지는 그대로 이스케이프)
+      // 게시글·댓글 본문 링크: [[문서]], [[문서|표시]], [텍스트](https://...), 그냥 붙여넣은 https://... 주소
+      // (먼저 전부 이스케이프한 뒤 링크만 만들어서, 다른 HTML은 들어갈 수 없음)
       function linkifyWikiRefs(text) {
-        return escapeHtml(text).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => {
-          const target = t.trim();
-          const exists = state.wikis.some((w) => w.title.toLowerCase() === target.toLowerCase());
-          return `<a href="javascript:void(0)" class="${exists ? 'wiki-link-exists' : 'wiki-link-missing'}" data-wiki-link="${target}">${(l || t).trim()}</a>`;
+        const re = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]|\[([^\]\n]+)\]\((https?:\/\/(?:(?!&quot;|&#39;)[^\s<)])+)\)|(https?:\/\/(?:(?!&quot;|&#39;)[^\s<])+)/g;
+        return escapeHtml(text).replace(re, (m, wt, wl, mdText, mdUrl, bare) => {
+          if (wt) {
+            const target = wt.trim();
+            const exists = state.wikis.some((w) => w.title.toLowerCase() === target.toLowerCase());
+            return `<a href="javascript:void(0)" class="${exists ? 'wiki-link-exists' : 'wiki-link-missing'}" data-wiki-link="${target}">${(wl || wt).trim()}</a>`;
+          }
+          if (mdUrl) {
+            return `<a href="${mdUrl}" target="_blank" rel="noopener noreferrer" class="wiki-ext-link">${mdText} ↗</a>`;
+          }
+          // 주소 끝에 붙은 문장부호는 링크에서 뺌
+          const tail = (bare.match(/[.,!?;:)\]]+$/) || [''])[0];
+          const url = tail ? bare.slice(0, -tail.length) : bare;
+          return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="wiki-ext-link break-all">${url}</a>${tail}`;
         });
       }
       function fillWikiRefOptions(selectedId) {
@@ -2724,6 +2931,8 @@
               <i data-lucide="heart" class="w-4 h-4 ${liked ? 'fill-current' : ''}"></i>
               <span>좋아요 ${post.likes}</span>
             </button>
+            ${isAdmin() ? `<button type="button" data-admin-edit="post" data-id="${post.id}" class="px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border border-parchment-300 dark:border-obsidian-700 hover:border-brass-500 transition-colors"><i data-lucide="pencil" class="w-4 h-4"></i><span>수정</span></button>
+            <button type="button" data-admin-del="post" data-id="${post.id}" class="px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border border-rose-500/50 text-rose-500 hover:bg-rose-500/10 transition-colors"><i data-lucide="trash-2" class="w-4 h-4"></i><span>삭제</span></button>` : ''}
             ${isAdmin() ? `<button type="button" data-toggle-pin="${post.id}" class="px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border border-brass-500/60 text-brass-700 dark:text-brass-300 hover:bg-brass-500/15 transition-colors"><i data-lucide="${post.pinned ? 'pin-off' : 'pin'}" class="w-4 h-4"></i><span>${post.pinned ? '공지 해제' : '공지로 고정'}</span></button>` : ''}
           </div>
         `;
@@ -2749,12 +2958,13 @@
                         <span class="font-bold ${r.isAnon ? 'text-slate-700 dark:text-parchment-200' : 'text-brass-600 dark:text-brass-300'}">${escapeHtml(r.author)}</span>
                         <span class="text-[11px] text-slate-400" title="${escapeHtml(r.createdAt)}">${escapeHtml(relTime(r.createdAt))}</span>
                       </div>
+                      ${isAdmin() ? `<span class="flex items-center gap-1"><button type="button" data-admin-edit="comment" data-id="${r.id}" class="px-1.5 py-0.5 rounded-md text-[11px] text-slate-500 hover:text-brass-500">수정</button><button type="button" data-admin-del="comment" data-id="${r.id}" class="px-1.5 py-0.5 rounded-md text-[11px] text-rose-500 hover:bg-rose-500/10">삭제</button></span>` : ''}
                       <button type="button" data-toggle-comment-like="${r.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-colors ${rLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-500' : 'bg-white dark:bg-obsidian-900 border-parchment-200 dark:border-obsidian-700 text-slate-500 hover:border-rose-400'}">
                         <i data-lucide="heart" class="w-3 h-3 ${rLiked ? 'fill-current' : ''}"></i>
                         <span>${r.likes}</span>
                       </button>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-700 dark:text-parchment-100 whitespace-pre-line">${escapeHtml(r.body)}</p>
+                    <p class="text-xs sm:text-sm text-slate-700 dark:text-parchment-100 whitespace-pre-line">${linkifyWikiRefs(r.body)}</p>
                   </div>
                 </div>
               `;
@@ -2798,6 +3008,7 @@
                       <span class="text-[11px] text-slate-400" title="${escapeHtml(c.createdAt)}">${escapeHtml(relTime(c.createdAt))}</span>
                     </div>
                     <div class="flex items-center gap-1.5">
+                      ${isAdmin() ? `<button type="button" data-admin-edit="comment" data-id="${c.id}" class="px-1.5 py-0.5 rounded-md text-[11px] text-slate-500 hover:text-brass-500">수정</button><button type="button" data-admin-del="comment" data-id="${c.id}" class="px-1.5 py-0.5 rounded-md text-[11px] text-rose-500 hover:bg-rose-500/10">삭제</button>` : ''}
                       <button type="button" data-toggle-comment-like="${c.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-colors ${cLiked ? 'bg-rose-500/15 border-rose-500/40 text-rose-500' : 'bg-white dark:bg-obsidian-900 border-parchment-200 dark:border-obsidian-700 text-slate-500 hover:border-rose-400'}">
                         <i data-lucide="heart" class="w-3 h-3 ${cLiked ? 'fill-current' : ''}"></i>
                         <span>${c.likes}</span>
@@ -2805,7 +3016,7 @@
                       <button type="button" data-open-reply="${c.id}" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500 text-slate-600 dark:text-parchment-200">답글</button>
                     </div>
                   </div>
-                  <p class="text-sm text-slate-800 dark:text-parchment-100 whitespace-pre-line">${escapeHtml(c.body)}</p>
+                  <p class="text-sm text-slate-800 dark:text-parchment-100 whitespace-pre-line">${linkifyWikiRefs(c.body)}</p>
                 </div>
                 ${repliesHtml}
                 ${replyComposerHtml}
@@ -3558,6 +3769,13 @@
       document.getElementById('adminCodeInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
       });
+      document.getElementById('openAdminModalBtn').addEventListener('click', () => {
+        syncAdminUI();
+        document.getElementById('adminModal').classList.remove('hidden');
+        refreshIcons();
+        if (!isAdmin()) setTimeout(() => document.getElementById('adminCodeInput').focus(), 50);
+      });
+      document.getElementById('adminEditSaveBtn').addEventListener('click', saveAdminEdit);
       document.getElementById('adminLogoutBtn').addEventListener('click', () => {
         adminLogout();
         syncAdminUI();
@@ -3673,6 +3891,11 @@
           const tpl = WIKI_TEMPLATES[insTplBtn.dataset.insertTemplate];
           const cur = ta.value.trim();
           const isUntouched = !cur || Object.values(WIKI_TEMPLATES).some((t) => t.trim() === cur);
+          // 양식에 맞춰 문서 종류 분류도 바꿔줌
+          const ci = document.getElementById('wikiEditCategoryInput');
+          const want = insTplBtn.dataset.insertTemplate === 'research' ? '시장 조사' : '상품';
+          const rest = ci.value.split(',').map((x) => x.trim()).filter((x) => x && x !== '상품' && x !== '시장 조사');
+          ci.value = rest.concat(want).join(', ');
           if (isUntouched) {
             ta.value = tpl;
           } else {
@@ -3680,6 +3903,45 @@
             showToast('이미 쓴 내용이 있어서 양식을 맨 아래에 붙였습니다.');
           }
           if (wikiPreviewVisible) updateWikiPreviewLayout();
+          return;
+        }
+
+        const postInsBtn = e.target.closest('[data-post-insert]');
+        if (postInsBtn) {
+          const ta = document.getElementById('newPostBody');
+          const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+          const snip = postInsBtn.dataset.postInsert === 'link'
+            ? `[${sel || '링크 텍스트'}](https://)`
+            : `[[${sel || '문서 이름'}]]`;
+          const start = ta.selectionStart;
+          ta.value = ta.value.slice(0, start) + snip + ta.value.slice(ta.selectionEnd);
+          ta.focus();
+          ta.selectionStart = ta.selectionEnd = start + snip.length;
+          return;
+        }
+
+        const adminEditBtn = e.target.closest('[data-admin-edit]');
+        if (adminEditBtn) {
+          openAdminEdit(adminEditBtn.dataset.adminEdit, adminEditBtn.dataset.id);
+          return;
+        }
+        const adminDelBtn = e.target.closest('[data-admin-del]');
+        if (adminDelBtn) {
+          const kind = adminDelBtn.dataset.adminDel;
+          const id = adminDelBtn.dataset.id;
+          if (confirmTwice(kind + ':' + id, adminDelBtn)) adminDelete(kind, id);
+          return;
+        }
+        const offBtn = e.target.closest('[data-toggle-official]');
+        if (offBtn) {
+          const doc = state.wikis.find((w) => w.id === offBtn.dataset.toggleOfficial);
+          if (doc) {
+            const next = !isOfficial(doc);
+            setOfficial(doc, next).then(() => {
+              renderWikiSidebarAndDoc();
+              showToast(next ? '공식 설정으로 지정했습니다.' : '공식 설정을 해제했습니다.');
+            }).catch((err) => reportWriteError(err, err && err.message ? err.message : '공식 태그를 바꾸지 못했습니다.'));
+          }
           return;
         }
 
@@ -3712,7 +3974,7 @@
           const input = document.getElementById('wikiEditCategoryInput');
           const list = input.value.split(',').map((x) => x.trim()).filter(Boolean);
           const cat = addCatBtn.dataset.addCat;
-          const other = cat === '공식' ? '독자 창작' : '공식';
+          const other = { '공식': '독자 창작', '독자 창작': '공식', '상품': '시장 조사', '시장 조사': '상품' }[cat];
           const next = list.filter((x) => x !== other);
           if (!next.includes(cat)) next.unshift(cat);
           input.value = next.join(', ');
@@ -3900,7 +4162,7 @@
       });
 
       // Keyboard: Esc closes modals, ←/→ turns the stage
-      const MODAL_IDS = ['newPostModal', 'wikiHistoryModal', 'missingWikiModal', 'profileModal'];
+      const MODAL_IDS = ['newPostModal', 'wikiHistoryModal', 'missingWikiModal', 'profileModal', 'adminModal', 'adminEditModal'];
       MODAL_IDS.forEach((id) => {
         const m = document.getElementById(id);
         m.addEventListener('mousedown', (e) => { if (e.target === m) m.classList.add('hidden'); });
@@ -3958,6 +4220,7 @@
       }
 
       // Init
+      syncAdminUI();
       applyTheme();
       updateHeaderIdentity();
       document.getElementById('resetDemoDataBtn').textContent = SHARED ? '내 브라우저 설정 초기화' : '모든 데이터 초기화';
