@@ -633,6 +633,10 @@
                   <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                   <span>편집</span>
                 </button>
+                <button id="wikiDiscussBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-700 dark:text-sky-300 flex items-center gap-1.5 transition-colors">
+                  <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
+                  <span>토론 <span id="wikiDiscussCount">0</span></span>
+                </button>
                 <button id="wikiHistoryBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 flex items-center gap-1.5 transition-colors">
                   <i data-lucide="history" class="w-3.5 h-3.5"></i>
                   <span>이력</span>
@@ -813,6 +817,8 @@
           </div>
         </div>
 
+        <div id="boardWikiBanner" class="hidden"></div>
+
         <!-- Post List -->
         <div id="boardPostList" class="space-y-3"></div>
       </div>
@@ -918,6 +924,7 @@
               <option value="공략/추리">공략/추리</option>
               <option value="팬아트/창작">팬아트/창작</option>
               <option value="건의">건의</option>
+              <option value="토론">토론 (위키 문서)</option>
             </select>
           </div>
           <div>
@@ -933,6 +940,12 @@
           <span class="text-xs font-bold text-brass-700 dark:text-brass-300 flex items-center gap-1.5"><i data-lucide="pin" class="w-3.5 h-3.5"></i>공지로 맨 위에 고정</span>
           <input id="newPostPinCheckbox" type="checkbox" class="w-4 h-4 accent-brass-500" />
         </label>
+
+        <div id="newPostWikiRefWrap" class="hidden p-3 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1.5">
+          <label for="newPostWikiRef" class="block text-xs font-bold text-sky-700 dark:text-sky-300">토론할 위키 문서</label>
+          <select id="newPostWikiRef" class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500"></select>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">본문에 <code>[[문서 이름]]</code>을 쓰면 다른 문서도 링크로 걸 수 있어요.</p>
+        </div>
 
         <div id="postAuthorNickWrap" class="hidden">
           <label for="newPostNickInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">닉네임</label>
@@ -1224,6 +1237,8 @@
       async function fetchAllRemote() {
         // 아직 공지 SQL을 실행하지 않은 데이터베이스면 pinned 칸 없이 다시 읽음
         const postsQuery = async () => {
+          const withRef = await sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,pinned,wiki_ref,created_at').order('created_at', { ascending: false }).limit(1000);
+          if (!withRef.error || withRef.error.code !== '42703') return withRef;
           const full = await sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,pinned,created_at').order('created_at', { ascending: false }).limit(1000);
           if (full.error && full.error.code === '42703') {
             return sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,created_at').order('created_at', { ascending: false }).limit(1000);
@@ -1258,6 +1273,7 @@
           poll: normalizePoll(r.poll),
           pollCounts: [],
           pinned: !!r.pinned,
+          wikiRef: r.wiki_ref || '',
           comments: []
         }));
         const postById = new Map(posts.map((x) => [x.id, x]));
@@ -1405,7 +1421,8 @@
             author: post.author,
             is_anon: post.isAnon,
             author_session: state.user.sessionId,
-            poll: post.poll || null
+            poll: post.poll || null,
+            ...(post.wikiRef ? { wiki_ref: post.wikiRef } : {})
           });
           if (error) throw error;
         },
@@ -2176,6 +2193,7 @@
           ? 'px-3 py-1.5 rounded-xl text-xs font-bold border bg-rose-500/15 border-rose-500/50 text-rose-500 transition-all flex items-center gap-1.5'
           : 'px-3 py-1.5 rounded-xl text-xs font-semibold border bg-parchment-100 dark:bg-obsidian-800 border-parchment-200 dark:border-obsidian-700 hover:border-rose-400 transition-all flex items-center gap-1.5';
         document.getElementById('wikiLikeCount').textContent = doc.likes;
+        document.getElementById('wikiDiscussCount').textContent = state.posts.filter((p) => p.wikiRef === doc.id).length;
 
         const parsed = parseWikiMarkup(doc.body);
 
@@ -2493,19 +2511,67 @@
         refreshIcons();
       }
 
+      // ==================== 위키 토론 ====================
+      let boardWikiFilter = '';
+      function wikiTitleById(id) {
+        const w = state.wikis.find((x) => x.id === id);
+        return w ? w.title : '삭제되었거나 이름이 바뀐 문서';
+      }
+      // 게시글 본문의 [[문서]] / [[문서|표시]] 를 위키 링크로 (나머지는 그대로 이스케이프)
+      function linkifyWikiRefs(text) {
+        return escapeHtml(text).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => {
+          const target = t.trim();
+          const exists = state.wikis.some((w) => w.title.toLowerCase() === target.toLowerCase());
+          return `<a href="javascript:void(0)" class="${exists ? 'wiki-link-exists' : 'wiki-link-missing'}" data-wiki-link="${target}">${(l || t).trim()}</a>`;
+        });
+      }
+      function fillWikiRefOptions(selectedId) {
+        const sel = document.getElementById('newPostWikiRef');
+        const docs = [...state.wikis].sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+        sel.innerHTML = '<option value="">문서를 고르세요</option>' + docs.map((w) =>
+          `<option value="${escapeHtml(w.id)}" ${w.id === selectedId ? 'selected' : ''}>${escapeHtml(w.title)}${isOfficial(w) ? ' (공식)' : ''}</option>`).join('');
+      }
+      function syncWikiRefVisibility() {
+        const isDiscuss = document.getElementById('newPostCategory').value === '토론';
+        document.getElementById('newPostWikiRefWrap').classList.toggle('hidden', !isDiscuss);
+      }
+      function openDiscussionFor(wikiId) {
+        openNewPostModal();
+        document.getElementById('newPostCategory').value = '토론';
+        fillWikiRefOptions(wikiId);
+        syncWikiRefVisibility();
+        const w = state.wikis.find((x) => x.id === wikiId);
+        if (w) document.getElementById('newPostTitle').value = `[${w.title}] `;
+      }
+
       // ==================== RENDER BOARD ====================
       function renderBoardList() {
         document.getElementById('boardListView').classList.remove('hidden');
         document.getElementById('boardDetailView').classList.add('hidden');
 
-        const categories = ['전체', '자유', '오파츠 제보', '공략/추리', '팬아트/창작', '건의'];
+        const categories = ['전체', '토론', '자유', '오파츠 제보', '공략/추리', '팬아트/창작', '건의'];
         document.getElementById('boardCategoryPills').innerHTML = categories.map((cat) => {
           const active = currentBoardCategory === cat;
           return `<button type="button" data-board-cat="${cat}" class="px-3 py-1 rounded-lg text-xs font-bold transition-colors ${active ? 'bg-brass-500 text-obsidian-950' : 'bg-parchment-100 dark:bg-obsidian-850 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200 dark:hover:bg-obsidian-800'}">${cat}</button>`;
         }).join('');
 
         const q = (document.getElementById('boardSearchInput').value || '').trim().toLowerCase();
+        const filterDoc = boardWikiFilter ? state.wikis.find((w) => w.id === boardWikiFilter) : null;
+        const bannerEl = document.getElementById('boardWikiBanner');
+        if (boardWikiFilter) {
+          const n = state.posts.filter((p) => p.wikiRef === boardWikiFilter).length;
+          bannerEl.className = 'flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sm';
+          bannerEl.innerHTML = `<span class="flex items-center gap-2"><i data-lucide="messages-square" class="w-4 h-4 text-sky-500"></i><b>${escapeHtml(filterDoc ? filterDoc.title : '삭제된 문서')}</b> 문서 토론 ${n}건</span>
+            <span class="flex items-center gap-2">
+              <button type="button" data-new-discussion="${escapeHtml(boardWikiFilter)}" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950">새 토론 열기</button>
+              <button type="button" data-clear-wiki-filter="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-obsidian-800 border border-parchment-200 dark:border-obsidian-700">전체 글 보기</button>
+            </span>`;
+        } else {
+          bannerEl.className = 'hidden';
+          bannerEl.innerHTML = '';
+        }
         let posts = state.posts.filter((p) => {
+          if (boardWikiFilter) return p.wikiRef === boardWikiFilter && (!q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q));
           const matchCat = p.pinned || currentBoardCategory === '전체' || p.category === currentBoardCategory;
           const matchQ = !q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q) || p.author.toLowerCase().includes(q);
           return matchCat && matchQ;
@@ -2543,6 +2609,7 @@
                     <div class="flex flex-wrap items-center gap-2 mb-1">
                       ${post.pinned ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brass-500 text-obsidian-950 inline-flex items-center gap-1"><i data-lucide="pin" class="w-3 h-3"></i>공지</span>' : ''}
                       <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">${escapeHtml(post.category)}</span>
+                      ${post.wikiRef ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">📄 ${escapeHtml(wikiTitleById(post.wikiRef))}</span>` : ''}
                       ${post.poll ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300">투표</span>' : ''}
                       <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(post.author)}</span>
                       <span class="text-xs text-slate-400" title="${escapeHtml(post.createdAt)}">· ${escapeHtml(relTime(post.createdAt))}</span>
@@ -2641,7 +2708,16 @@
             <h1 class="font-display text-2xl sm:text-3xl font-bold leading-tight text-slate-900 dark:text-parchment-50">${escapeHtml(post.title)}</h1>
           </div>
           ${hasImg ? `<div class="rounded-xl overflow-hidden border border-parchment-200 dark:border-obsidian-700 bg-obsidian-950/30 flex justify-center"><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="max-h-96 w-full object-contain" /></div>` : ''}
-          <div class="text-sm sm:text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-parchment-100">${escapeHtml(post.body)}</div>
+          ${post.wikiRef ? `
+          <button type="button" data-open-wiki="${escapeHtml(post.wikiRef)}" class="w-full text-left flex items-center gap-3 p-3.5 rounded-xl bg-sky-500/10 border border-sky-500/30 hover:border-sky-500/60 transition-colors">
+            <i data-lucide="file-text" class="w-5 h-5 text-sky-500 shrink-0"></i>
+            <span class="min-w-0">
+              <span class="block text-[11px] font-bold text-sky-700 dark:text-sky-300">토론 대상 문서</span>
+              <span class="block font-bold truncate">${escapeHtml(wikiTitleById(post.wikiRef))}</span>
+            </span>
+            <span class="ml-auto text-xs font-semibold text-sky-700 dark:text-sky-300 shrink-0">문서 보기 →</span>
+          </button>` : ''}
+          <div class="text-sm sm:text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-parchment-100">${linkifyWikiRefs(post.body)}</div>
           ${renderPollHtml(post)}
           <div class="pt-4 border-t border-parchment-200 dark:border-obsidian-700 flex flex-wrap items-center justify-center gap-2">
             <button type="button" data-toggle-post-like="${post.id}" class="px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border transition-all ${liked ? 'bg-rose-500 text-white border-rose-500 shadow-lg shadow-rose-500/25' : 'bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 hover:border-rose-400 text-slate-700 dark:text-parchment-100'}">
@@ -2847,6 +2923,9 @@
         document.getElementById('newPostImageUrl').value = '';
         syncPostImagePreview('');
         document.getElementById('newPostPinCheckbox').checked = false;
+        fillWikiRefOptions(boardWikiFilter || '');
+        if (boardWikiFilter) document.getElementById('newPostCategory').value = '토론';
+        syncWikiRefVisibility();
         syncAdminUI();
         document.getElementById('newPostPollToggle').checked = false;
         document.getElementById('newPostPollFields').classList.add('hidden');
@@ -2988,7 +3067,7 @@
       // ==================== EVENT LISTENERS ====================
       document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          if (btn.dataset.navTab === 'board') currentPostId = null;
+          if (btn.dataset.navTab === 'board') { currentPostId = null; boardWikiFilter = ''; }
           if (btn.dataset.navTab === 'wiki') { wikiShowFront = true; wikiEditingMode = false; }
           switchTab(btn.dataset.navTab);
         });
@@ -3114,6 +3193,13 @@
       document.getElementById('wikiSearchInput').addEventListener('input', renderWikiSidebarAndDoc);
       document.getElementById('wikiEditBtn').addEventListener('click', () => openWikiEditor(currentWikiId));
       document.getElementById('wikiHistoryBtn').addEventListener('click', openWikiHistoryModal);
+      document.getElementById('wikiDiscussBtn').addEventListener('click', () => {
+        boardWikiFilter = currentWikiId;
+        currentPostId = null;
+        switchTab('board');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('newPostCategory').addEventListener('change', syncWikiRefVisibility);
       document.getElementById('wikiCancelEditBtn').addEventListener('click', () => {
         wikiEditingMode = false;
         renderWikiSidebarAndDoc();
@@ -3360,6 +3446,11 @@
       document.getElementById('submitNewPostBtn').addEventListener('click', async () => {
         if (postSending) return;
         const category = document.getElementById('newPostCategory').value;
+        const wikiRef = category === '토론' ? document.getElementById('newPostWikiRef').value : '';
+        if (category === '토론' && !wikiRef) {
+          showToast('토론할 위키 문서를 골라주세요.', true);
+          return;
+        }
         const title = document.getElementById('newPostTitle').value.trim();
         const body = document.getElementById('newPostBody').value.trim();
         const nick = document.getElementById('newPostNickInput').value.trim();
@@ -3401,6 +3492,7 @@
           anonMap: isAnon ? { [state.user.sessionId]: 0 } : {},
           nextAnonNum: 1,
           poll,
+          wikiRef,
           pollCounts: poll ? poll.options.map(() => 0) : [],
           comments: []
         };
@@ -3581,6 +3673,17 @@
           return;
         }
 
+        const newDiscBtn = e.target.closest('[data-new-discussion]');
+        if (newDiscBtn) {
+          openDiscussionFor(newDiscBtn.dataset.newDiscussion);
+          return;
+        }
+        if (e.target.closest('[data-clear-wiki-filter]')) {
+          boardWikiFilter = '';
+          renderBoardList();
+          return;
+        }
+
         const pinBtn = e.target.closest('[data-toggle-pin]');
         if (pinBtn) {
           const post = state.posts.find((p) => p.id === pinBtn.dataset.togglePin);
@@ -3722,6 +3825,7 @@
         const boardCatBtn = e.target.closest('[data-board-cat]');
         if (boardCatBtn) {
           currentBoardCategory = boardCatBtn.dataset.boardCat;
+          boardWikiFilter = '';
           renderBoardList();
           return;
         }
