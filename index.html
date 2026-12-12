@@ -444,6 +444,9 @@
         <div id="stageDots" class="flex items-center justify-center gap-2 mt-1 relative z-10"></div>
       </div>
 
+      <!-- Pinned Notices -->
+      <div id="homeNotices" class="hidden"></div>
+
       <!-- Lower Clean Two-Column Area -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Recent Posts / Ranking Slots -->
@@ -482,7 +485,7 @@
     <section id="view-wiki" class="hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Wiki Sidebar -->
-        <aside class="lg:col-span-3 space-y-4">
+        <aside class="lg:col-span-3 space-y-4 order-2 lg:order-1">
           <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="font-bold text-base flex items-center gap-1.5">
@@ -500,6 +503,9 @@
               <input id="wikiSearchInput" type="text" placeholder="문서 제목·분류 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
             </div>
 
+            <button type="button" id="wikiFrontBtn" data-wiki-front="true" class="w-full text-left px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors">
+              <i data-lucide="pin" class="w-3.5 h-3.5 text-brass-500"></i><span>대문 · 판매자 안내서</span>
+            </button>
             <div id="wikiCategoryFilters" class="flex flex-wrap gap-1.5"></div>
             <div id="wikiDocList" class="space-y-1 max-h-[420px] overflow-y-auto scrollbar-thin pr-1"></div>
           </div>
@@ -523,8 +529,78 @@
         </aside>
 
         <!-- Wiki Document Viewer / Empty State / Editor -->
-        <div class="lg:col-span-9">
+        <div class="lg:col-span-9 order-1 lg:order-2">
           <!-- Empty State when no wiki docs exist -->
+          <!-- 대문 (Front Page) -->
+          <article id="wikiFrontCard" class="hidden space-y-5">
+            <div class="rounded-2xl overflow-hidden bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-brass-500/30 shadow-sm">
+              <div class="px-5 sm:px-8 pt-7 pb-6 bg-gradient-to-br from-brass-500/20 via-brass-500/5 to-transparent border-b border-brass-500/25">
+                <div class="flex items-center gap-2 text-[11px] font-bold text-brass-600 dark:text-brass-300 mb-2">
+                  <i data-lucide="pin" class="w-3.5 h-3.5"></i><span>대문</span>
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold leading-tight">이세계 오파츠 상점 판매자 안내서</h1>
+                <p class="mt-3 text-[15px] leading-relaxed text-slate-700 dark:text-parchment-100 max-w-[62ch]">
+                  이세계 오파츠 상점에 오신 것을 환영합니다.<br />
+                  이곳은 이 세계의 물건을 이세계 <b>아르카디아</b>로 수출하는 상점입니다.
+                  여러분은 오늘부터 판매자입니다. 위키에 상품을 올리고, 게시판에서 서로 대화를 나누세요.
+                </p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <button type="button" data-new-wiki-template="product" class="px-4 py-2 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 inline-flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="package-plus" class="w-4 h-4"></i><span>새 상품 등록</span>
+                  </button>
+                  <button type="button" data-new-wiki-template="research" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white/80 dark:bg-obsidian-800 hover:bg-parchment-200 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 inline-flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="map" class="w-4 h-4 text-brass-500"></i><span>아르카디아 시장 조사 등록</span>
+                  </button>
+                  <button type="button" id="wikiRandomBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white/80 dark:bg-obsidian-800 hover:bg-parchment-200 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 inline-flex items-center gap-1.5 transition-colors">
+                    <i data-lucide="shuffle" class="w-4 h-4 text-brass-500"></i><span>아무 상품 보기</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-0 md:divide-x divide-parchment-200 dark:divide-obsidian-700">
+                <section class="p-5 sm:p-7 space-y-3">
+                  <h2 class="font-display text-lg font-bold flex items-center gap-2"><span class="text-brass-500">1.</span>판매자 수칙</h2>
+                  <ol class="space-y-2.5 text-[15px] leading-relaxed text-slate-700 dark:text-parchment-100">
+                    <li class="flex gap-2.5"><span class="font-bold text-brass-600 dark:text-brass-400 shrink-0">1.</span><span>상품 사양을 정확히 적어주세요. 아르카디아 손님에게는 설명서가 필요합니다.</span></li>
+                    <li class="flex gap-2.5"><span class="font-bold text-brass-600 dark:text-brass-400 shrink-0">2.</span><span>시장 조사를 환영합니다. 아르카디아에 대해 새로 알게 된 정보는 따로 문서로 등록해 주세요.</span></li>
+                    <li class="flex gap-2.5"><span class="font-bold text-brass-600 dark:text-brass-400 shrink-0">3.</span><span>다른 판매자의 상품 문서를 크게 고치기 전에는 게시판에서 먼저 토론해 주세요.</span></li>
+                    <li class="flex gap-2.5"><span class="font-bold text-brass-600 dark:text-brass-400 shrink-0">4.</span><span>정식 수출 상품(공식 태그)의 설정을 임의로 바꾸지 마세요. 주머니쥐가 상품을 잃어버릴 수 있습니다.</span></li>
+                  </ol>
+                </section>
+                <section class="p-5 sm:p-7 space-y-3 border-t md:border-t-0 border-parchment-200 dark:border-obsidian-700">
+                  <h2 class="font-display text-lg font-bold flex items-center gap-2"><span class="text-brass-500">2.</span>정식 수출과 공식 태그</h2>
+                  <p class="text-[15px] leading-relaxed text-slate-700 dark:text-parchment-100">
+                    상점 운영진의 수출 심사를 통과해 아르카디아로 정식 수출된 상품에는
+                    <span class="whitespace-nowrap px-1.5 py-0.5 rounded-md text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">공식</span>
+                    태그가 붙습니다. 공식 태그는 ‘주머니쥐’만 달 수 있으니, 새 상품은
+                    <span class="whitespace-nowrap px-1.5 py-0.5 rounded-md text-xs font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300">독자 창작</span>
+                    태그로 등록해 주세요.
+                  </p>
+                  <h2 class="font-display text-lg font-bold flex items-center gap-2 pt-2"><span class="text-brass-500">3.</span>상품 등록</h2>
+                  <p class="text-[15px] leading-relaxed text-slate-700 dark:text-parchment-100">
+                    <b>새 상품 등록</b>을 누르면 작성 양식과 가이드라인이 함께 열립니다. 양식의 빈칸을 채우면 됩니다.
+                  </p>
+                </section>
+              </div>
+            </div>
+
+            <!-- Live widgets -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
+                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="badge-check" class="w-4 h-4 text-emerald-500"></i>정식 수출 상품</div>
+                <div id="frontOfficialList" class="space-y-0.5"></div>
+              </div>
+              <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
+                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4 text-violet-500"></i>새로 들어온 상품</div>
+                <div id="frontNewList" class="space-y-0.5"></div>
+              </div>
+              <div class="rounded-2xl p-4 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700">
+                <div class="text-sm font-bold mb-2 flex items-center gap-1.5"><i data-lucide="history" class="w-4 h-4 text-brass-500"></i>최근 바뀐 문서</div>
+                <div id="frontRecentList" class="space-y-0.5"></div>
+              </div>
+            </div>
+          </article>
+
           <div id="wikiEmptyCard" class="hidden rounded-2xl p-10 sm:p-14 text-center bg-white dark:bg-obsidian-900 border-2 border-dashed border-parchment-300 dark:border-obsidian-700 space-y-4">
             <div class="w-14 h-14 mx-auto rounded-2xl bg-brass-500/15 text-brass-500 flex items-center justify-center">
               <i data-lucide="book-plus" class="w-7 h-7"></i>
@@ -611,8 +687,38 @@
               </div>
               <div>
                 <label for="wikiEditCategoryInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">분류 (쉼표로 구분)</label>
-                <input id="wikiEditCategoryInput" type="text" placeholder="오파츠, 인물, 장소" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+                <input id="wikiEditCategoryInput" type="text" placeholder="공식, 오파츠, 인물" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <button type="button" id="addOfficialChip" data-add-cat="공식" class="hidden px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25">+ 공식</button>
+                  <button type="button" data-add-cat="독자 창작" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25">+ 독자 창작</button>
+                </div>
               </div>
+            </div>
+
+            <!-- 작성 가이드 -->
+            <details id="wikiGuidePanel" class="rounded-xl border border-brass-500/40 bg-brass-500/10 group">
+              <summary class="cursor-pointer select-none list-none px-4 py-2.5 flex items-center justify-between gap-2 text-sm font-bold text-brass-700 dark:text-brass-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="scroll-text" class="w-4 h-4"></i>상품 등록 가이드라인</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+              </summary>
+              <div class="px-4 pb-4 space-y-3 text-sm leading-relaxed text-slate-700 dark:text-parchment-100">
+                <ul class="list-disc pl-5 space-y-1">
+                  <li><b>제목</b>에는 상품 이름을 적습니다. (예: 유리 나침반)</li>
+                  <li><b>분류</b>는 <span class="font-bold text-violet-600 dark:text-violet-300">독자 창작</span>이 기본입니다. 오파츠, 생활용품, 식품처럼 종류를 쉼표로 더해도 좋습니다. <span class="font-bold text-emerald-600 dark:text-emerald-300">공식</span> 태그는 주머니쥐만 달 수 있습니다.</li>
+                  <li>정보상자 <code class="px-1 rounded bg-parchment-100 dark:bg-obsidian-800">{{정보|...}}</code>의 빈칸부터 채우고, 아래 항목을 차례로 씁니다. 모르는 항목은 지워도 됩니다.</li>
+                  <li>아르카디아에 대해 알게 된 사실은 상품 문서에 넣지 말고 <b>시장 조사 문서</b>로 따로 등록한 뒤 <code class="px-1 rounded bg-parchment-100 dark:bg-obsidian-800">[[문서명]]</code>으로 연결하세요.</li>
+                  <li>다른 판매자의 문서를 크게 고칠 때는 게시판에서 먼저 이야기해 주세요.</li>
+                </ul>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">양식 넣기</span>
+                  <button type="button" data-insert-template="product" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-800 border border-brass-500/40 hover:bg-brass-500/20">상품 문서</button>
+                  <button type="button" data-insert-template="research" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white dark:bg-obsidian-800 border border-brass-500/40 hover:bg-brass-500/20">시장 조사 문서</button>
+                </div>
+              </div>
+            </details>
+            <div id="wikiOfficialWarn" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 flex items-start gap-2">
+              <i data-lucide="badge-check" class="w-4 h-4 shrink-0 mt-0.5"></i>
+              <span>정식 수출 상품입니다. 오타나 문장 다듬기는 괜찮지만, 설정을 바꾸려면 게시판에서 먼저 이야기해 주세요.</span>
             </div>
 
             <!-- Wiki Image Attachment -->
@@ -766,6 +872,27 @@
     </div>
   </footer>
 
+  <!-- Welcome Popup (첫 방문) -->
+  <div id="welcomeModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-obsidian-900 border border-brass-500/40 shadow-2xl overflow-hidden modal-panel">
+      <div class="px-6 pt-7 pb-5 text-center bg-gradient-to-b from-brass-500/20 to-transparent space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-brass-400 to-brass-600 text-obsidian-950 flex items-center justify-center shadow-md">
+          <i data-lucide="compass" class="w-6 h-6"></i>
+        </div>
+        <p class="font-display text-lg font-bold leading-snug">이세계 오파츠 상점에 오신 것을 환영합니다.</p>
+        <p class="text-sm text-slate-600 dark:text-parchment-200 leading-relaxed">오늘부터 당신은 <b>아르카디아</b>로 물건을 수출하는 판매자입니다.</p>
+      </div>
+      <div class="px-6 pb-5 grid grid-cols-2 gap-2">
+        <button id="welcomeGuideBtn" type="button" class="py-2.5 rounded-xl text-sm font-bold bg-brass-500 hover:bg-brass-400 text-obsidian-950 transition-colors">판매자 안내서 읽기</button>
+        <button id="welcomeBrowseBtn" type="button" class="py-2.5 rounded-xl text-sm font-semibold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700 transition-colors">둘러보기</button>
+      </div>
+      <label class="flex items-center justify-center gap-2 py-3 border-t border-parchment-200 dark:border-obsidian-700 text-xs text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+        <input id="welcomeHideToday" type="checkbox" class="w-4 h-4 accent-brass-500" />
+        <span>오늘 하루 보지 않기</span>
+      </label>
+    </div>
+  </div>
+
   <!-- ==================== MODALS ==================== -->
 
   <!-- New Post Modal (with Image Upload!) -->
@@ -801,6 +928,11 @@
             </div>
           </div>
         </div>
+
+        <label id="newPostPinWrap" class="hidden flex items-center justify-between gap-2 p-3 rounded-xl bg-brass-500/10 border border-brass-500/40 cursor-pointer select-none">
+          <span class="text-xs font-bold text-brass-700 dark:text-brass-300 flex items-center gap-1.5"><i data-lucide="pin" class="w-3.5 h-3.5"></i>공지로 맨 위에 고정</span>
+          <input id="newPostPinCheckbox" type="checkbox" class="w-4 h-4 accent-brass-500" />
+        </label>
 
         <div id="postAuthorNickWrap" class="hidden">
           <label for="newPostNickInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">닉네임</label>
@@ -916,6 +1048,19 @@
         <div>
           <label for="profileNicknameInput" class="block text-xs font-semibold mb-1 text-slate-500 dark:text-slate-400">내 닉네임</label>
           <input id="profileNicknameInput" type="text" maxlength="16" placeholder="사용할 닉네임을 입력하세요" class="w-full px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+        </div>
+        <div class="pt-3 border-t border-parchment-200 dark:border-obsidian-700 space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i data-lucide="shield" class="w-3.5 h-3.5 text-brass-500"></i><span>운영자</span>
+          </div>
+          <div id="adminOffWrap" class="flex gap-1.5">
+            <input id="adminCodeInput" type="password" autocomplete="off" placeholder="관리자 비밀번호" class="flex-1 px-3 py-2 text-sm rounded-xl bg-parchment-50 dark:bg-obsidian-850 border border-parchment-200 dark:border-obsidian-700 focus:outline-none focus:border-brass-500" />
+            <button id="adminLoginBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-parchment-100 hover:bg-parchment-200 dark:bg-obsidian-800 dark:hover:bg-obsidian-700 border border-parchment-200 dark:border-obsidian-700">확인</button>
+          </div>
+          <div id="adminOnWrap" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-brass-500/15 text-brass-700 dark:text-brass-300 text-xs font-bold">
+            <span>관리자 모드 켜짐 · 공지 고정 가능</span>
+            <button id="adminLogoutBtn" type="button" class="underline font-semibold">끄기</button>
+          </div>
         </div>
       </div>
       <div class="flex items-center justify-between pt-3 border-t border-parchment-200 dark:border-obsidian-700">
@@ -1077,9 +1222,17 @@
       }
 
       async function fetchAllRemote() {
+        // 아직 공지 SQL을 실행하지 않은 데이터베이스면 pinned 칸 없이 다시 읽음
+        const postsQuery = async () => {
+          const full = await sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,pinned,created_at').order('created_at', { ascending: false }).limit(1000);
+          if (full.error && full.error.code === '42703') {
+            return sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,created_at').order('created_at', { ascending: false }).limit(1000);
+          }
+          return full;
+        };
         const [w, p, c, v] = await Promise.all([
           sb.from('wikis').select('id,title,categories,body,image,likes,last_editor,edit_summary,revision,updated_at').order('updated_at', { ascending: false }).limit(1000),
-          sb.from('posts').select('id,category,title,body,image,author,is_anon,likes,poll,created_at').order('created_at', { ascending: false }).limit(1000),
+          postsQuery(),
           sb.from('comments').select('id,post_id,parent_id,author,is_anon,body,likes,created_at').order('created_at', { ascending: true }).limit(5000),
           sb.rpc('poll_counts')
         ]);
@@ -1104,6 +1257,7 @@
           createdAt: fmtTs(r.created_at),
           poll: normalizePoll(r.poll),
           pollCounts: [],
+          pinned: !!r.pinned,
           comments: []
         }));
         const postById = new Map(posts.map((x) => [x.id, x]));
@@ -1291,6 +1445,7 @@
       let currentTab = 'home';
       let currentWikiId = state.wikis[0] ? state.wikis[0].id : null;
       let wikiCategoryFilter = '전체';
+      let wikiShowFront = true; // 위키 탭을 열면 대문부터
       let wikiEditingMode = false;
       let wikiEditingDocId = null;
       let wikiPreviewVisible = false;
@@ -1780,7 +1935,21 @@
       }
 
       // ==================== RENDER HOME ====================
+      function renderHomeNotices() {
+        const el = document.getElementById('homeNotices');
+        const pinned = state.posts.filter((p) => p.pinned).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 3);
+        if (pinned.length === 0) { el.className = 'hidden'; el.innerHTML = ''; return; }
+        el.className = 'rounded-2xl bg-brass-500/10 border border-brass-500/40 divide-y divide-brass-500/20 overflow-hidden';
+        el.innerHTML = pinned.map((p) => `
+          <button type="button" data-open-post="${p.id}" class="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-brass-500/10 transition-colors">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brass-500 text-obsidian-950 inline-flex items-center gap-1 shrink-0"><i data-lucide="pin" class="w-3 h-3"></i>공지</span>
+            <span class="font-semibold text-sm truncate flex-1">${escapeHtml(p.title)}</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 shrink-0">${escapeHtml(relTime(p.createdAt))}</span>
+          </button>`).join('');
+      }
+
       function renderHome() {
+        renderHomeNotices();
         const totalComments = state.posts.reduce((a, p) => a + countAllComments(p), 0);
         document.getElementById('homeStats').textContent = `위키 ${state.wikis.length}편 · 게시글 ${state.posts.length}개 · 댓글 ${totalComments}개`;
         renderStageCardsOnly();
@@ -1848,14 +2017,80 @@
       }
 
       // ==================== RENDER WIKI ====================
+      const WIKI_TEMPLATES = {
+        product: [
+          '{{정보|원산지=이 세계에서 무엇인지|아르카디아 용도=|판매가=무엇과 교환하는지|수출 상태=심사 대기}}',
+          '',
+          '== 개요 ==',
+          '이 상품을 한두 문장으로 소개해 주세요.',
+          '',
+          '== 상품 사양 ==',
+          '=== 원산지에서의 모습 ===',
+          '이 세계에서 이 물건은 무엇이고 어떻게 쓰이나요?',
+          '=== 아르카디아에서의 효과 ===',
+          '아르카디아에 가면 무엇이 달라지나요?',
+          '=== 사용 방법 ===',
+          '',
+          '=== 주의 사항 · 부작용 ===',
+          '',
+          '',
+          '== 판매 기록 ==',
+          '- 손님 / 받은 대가 / 결과',
+          '',
+          '== 관련 문서 ==',
+          '- [[시장 조사 문서 이름]]',
+          ''
+        ].join('\n'),
+        research: [
+          '{{정보|조사 지역=|출처=작중 몇 화, 또는 판매 경험|조사자=}}',
+          '',
+          '== 개요 ==',
+          '아르카디아에 대해 새로 알게 된 사실을 요약해 주세요.',
+          '',
+          '== 내용 ==',
+          '',
+          '== 상품 판매에 주는 시사점 ==',
+          '어떤 물건이 잘 팔릴지, 무엇을 조심해야 할지.',
+          '',
+          '== 관련 상품 ==',
+          '- [[상품 이름]]',
+          ''
+        ].join('\n')
+      };
+
+      function isOfficial(doc) {
+        return !!doc && (doc.categories || []).includes('공식');
+      }
+
+      function renderWikiFront() {
+        const link = (w, extra) => `
+          <button type="button" data-select-wiki="${w.id}" class="w-full text-left px-2 py-1.5 rounded-lg hover:bg-parchment-100 dark:hover:bg-obsidian-850 flex items-center justify-between gap-2 text-sm">
+            <span class="truncate font-medium">${escapeHtml(w.title)}</span>
+            <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(extra)}</span>
+          </button>`;
+        const empty = (msg) => `<div class="text-xs text-slate-400 py-3">${msg}</div>`;
+        const official = state.wikis.filter(isOfficial).sort((a, b) => b.likes - a.likes).slice(0, 8);
+        const fresh = state.wikis.filter((w) => !isOfficial(w)).sort((a, b) => String(b.id).localeCompare(String(a.id))).slice(0, 8);
+        const recent = [...state.wikis].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 8);
+        document.getElementById('frontOfficialList').innerHTML = official.length ? official.map((w) => link(w, '♥ ' + w.likes)).join('') : empty('아직 정식 수출된 상품이 없습니다.');
+        document.getElementById('frontNewList').innerHTML = fresh.length ? fresh.map((w) => link(w, w.lastEditor)).join('') : empty('첫 상품을 등록해 보세요.');
+        document.getElementById('frontRecentList').innerHTML = recent.length ? recent.map((w) => link(w, relTime(w.updatedAt))).join('') : empty('아직 문서가 없습니다.');
+      }
+
       function renderWikiSidebarAndDoc() {
         const searchTerm = (document.getElementById('wikiSearchInput').value || '').trim().toLowerCase();
 
-        const catSet = new Set(['전체']);
+        const catSet = new Set(['전체', '공식', '독자 창작']);
         state.wikis.forEach((w) => (w.categories || []).forEach((c) => catSet.add(c)));
         document.getElementById('wikiCategoryFilters').innerHTML = [...catSet].map((cat) => {
           const active = wikiCategoryFilter === cat;
-          return `<button type="button" data-wiki-cat="${escapeHtml(cat)}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${active ? 'bg-brass-500 text-obsidian-950' : 'bg-parchment-100 dark:bg-obsidian-850 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200 dark:hover:bg-obsidian-800'}">${escapeHtml(cat)}</button>`;
+          const n = cat === '전체' ? state.wikis.length : state.wikis.filter((w) => (w.categories || []).includes(cat)).length;
+          const tone = cat === '공식'
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
+            : cat === '독자 창작'
+              ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300 hover:bg-violet-500/25'
+              : 'bg-parchment-100 dark:bg-obsidian-850 text-slate-600 dark:text-parchment-200 hover:bg-parchment-200 dark:hover:bg-obsidian-800';
+          return `<button type="button" data-wiki-cat="${escapeHtml(cat)}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition-colors ${active ? 'bg-brass-500 text-obsidian-950' : tone}">${escapeHtml(cat)} <span class="opacity-60">${n}</span></button>`;
         }).join('');
 
         const filtered = state.wikis.filter((w) => {
@@ -1869,7 +2104,7 @@
           listEl.innerHTML = `<div class="text-xs text-slate-400 py-5 text-center">${state.wikis.length === 0 ? '등록된 문서가 없습니다.' : '검색된 문서가 없습니다.'}</div>`;
         } else {
           listEl.innerHTML = filtered.map((w) => {
-            const active = w.id === currentWikiId && !wikiEditingMode;
+            const active = w.id === currentWikiId && !wikiEditingMode && !wikiShowFront;
             return `
               <button type="button" data-select-wiki="${w.id}" class="w-full text-left px-3 py-2 rounded-xl text-sm flex items-center justify-between gap-2 transition-colors ${active ? 'bg-brass-500/20 text-brass-700 dark:text-brass-300 font-bold border border-brass-500/40' : 'hover:bg-parchment-100 dark:hover:bg-obsidian-850 text-slate-700 dark:text-parchment-200'}">
                 <span class="truncate">${escapeHtml(w.title)}</span>
@@ -1882,9 +2117,14 @@
         const emptyCard = document.getElementById('wikiEmptyCard');
         const viewerCard = document.getElementById('wikiViewerCard');
         const editorCard = document.getElementById('wikiEditorCard');
+        const frontCard = document.getElementById('wikiFrontCard');
+        const showFront = !wikiEditingMode && (wikiShowFront || state.wikis.length === 0);
+        document.getElementById('wikiFrontBtn').className = 'w-full text-left px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors ' +
+          (showFront ? 'bg-brass-500/20 text-brass-700 dark:text-brass-300 border border-brass-500/40' : 'hover:bg-parchment-100 dark:hover:bg-obsidian-850 text-slate-700 dark:text-parchment-200 border border-transparent');
+        emptyCard.classList.add('hidden');
 
         if (wikiEditingMode) {
-          emptyCard.classList.add('hidden');
+          frontCard.classList.add('hidden');
           viewerCard.classList.add('hidden');
           editorCard.classList.remove('hidden');
           refreshIcons();
@@ -1893,14 +2133,15 @@
 
         editorCard.classList.add('hidden');
 
-        if (state.wikis.length === 0) {
-          emptyCard.classList.remove('hidden');
+        if (showFront) {
+          frontCard.classList.remove('hidden');
           viewerCard.classList.add('hidden');
+          renderWikiFront();
           refreshIcons();
           return;
         }
 
-        emptyCard.classList.add('hidden');
+        frontCard.classList.add('hidden');
         viewerCard.classList.remove('hidden');
 
         const doc = state.wikis.find((w) => w.id === currentWikiId) || state.wikis[0];
@@ -1908,7 +2149,7 @@
 
         document.getElementById('wikiViewTitle').textContent = doc.title;
         document.getElementById('wikiViewCategories').innerHTML = (doc.categories || []).map((c) =>
-          `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">분류: ${escapeHtml(c)}</span>`
+          `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${c === '공식' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : c === '독자 창작' ? 'bg-violet-500/15 text-violet-700 dark:text-violet-300' : 'bg-brass-500/15 text-brass-600 dark:text-brass-300'}">분류: ${escapeHtml(c)}</span>`
         ).join('');
         document.getElementById('wikiViewMeta').innerHTML = `
           <span>최근 수정: ${escapeHtml(doc.updatedAt)}</span>
@@ -2018,7 +2259,7 @@
         }
       }
 
-      function openWikiEditor(docId, prefillTitle) {
+      function openWikiEditor(docId, prefillTitle, templateKey) {
         wikiEditingMode = true;
         wikiEditingDocId = docId || null;
         wikiPreviewVisible = false;
@@ -2045,13 +2286,18 @@
         } else {
           heading.innerHTML = `<i data-lucide="file-plus-2" class="w-5 h-5 text-brass-500"></i><span>새 위키 문서 만들기</span>`;
           titleInput.value = prefillTitle || '';
-          catInput.value = '';
-          bodyInput.value = `== 개요 ==\n\n\n== 상세 ==\n=== 하위 항목 ===\n`;
+          bodyInput.value = WIKI_TEMPLATES[templateKey] || WIKI_TEMPLATES.product;
+          catInput.value = '독자 창작';
           sumInput.value = '';
           urlInput.value = '';
           syncWikiImagePreview('');
         }
+        const editingDoc = docId ? state.wikis.find((w) => w.id === docId) : null;
+        document.getElementById('wikiGuidePanel').open = !docId;
+        document.getElementById('wikiOfficialWarn').classList.toggle('hidden', !(editingDoc && isOfficial(editingDoc) && !isAdmin()));
+        document.getElementById('addOfficialChip').classList.toggle('hidden', !isAdmin());
         renderWikiSidebarAndDoc();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function updateWikiPreviewLayout() {
@@ -2093,6 +2339,71 @@
         ta.focus();
         ta.selectionStart = ta.selectionEnd = start + snippet.length;
         if (wikiPreviewVisible) updateWikiPreviewLayout();
+      }
+
+      // ==================== ADMIN / NOTICE ====================
+      // 관리자 비밀번호는 이 브라우저(sessionStorage)에만 보관하고, 실제 확인은 서버가 합니다.
+      let adminCode = '';
+      try { adminCode = sessionStorage.getItem('ooparts_admin') || ''; } catch (e) {}
+      function isAdmin() { return !!adminCode; }
+
+      function syncAdminUI() {
+        document.getElementById('adminOffWrap').classList.toggle('hidden', isAdmin());
+        document.getElementById('adminOnWrap').classList.toggle('hidden', !isAdmin());
+        document.getElementById('newPostPinWrap').classList.toggle('hidden', !isAdmin());
+        document.getElementById('addOfficialChip').classList.toggle('hidden', !isAdmin());
+      }
+
+      async function adminLogin(code) {
+        code = String(code || '').trim();
+        if (!code) return false;
+        if (SHARED) {
+          const { data, error } = await sb.rpc('check_admin', { p_code: code });
+          if (error) throw error;
+          if (!data) return false;
+        }
+        adminCode = code;
+        try { sessionStorage.setItem('ooparts_admin', code); } catch (e) {}
+        return true;
+      }
+
+      function adminLogout() {
+        adminCode = '';
+        try { sessionStorage.removeItem('ooparts_admin'); } catch (e) {}
+      }
+
+      async function setPinned(post, pinned) {
+        if (SHARED) {
+          const { data, error } = await sb.rpc('set_pinned', { p_code: adminCode, p_post_id: post.id, p_pinned: pinned });
+          if (error) throw error;
+          if (data !== true) {
+            adminLogout();
+            syncAdminUI();
+            throw new Error('관리자 비밀번호가 맞지 않습니다');
+          }
+        }
+        post.pinned = pinned;
+        saveState();
+      }
+
+      async function setOfficial(doc, official) {
+        const others = (doc.categories || []).filter((c) => c !== '공식' && (official ? c !== '독자 창작' : true));
+        const next = official ? ['공식'].concat(others) : ['독자 창작'].concat(others.filter((c) => c !== '독자 창작'));
+        if (SHARED) {
+          const { data, error } = await sb.rpc('set_official', { p_code: adminCode, p_wiki_id: doc.id, p_official: official });
+          if (error) throw error;
+          if (data === null || data === undefined) {
+            adminLogout();
+            syncAdminUI();
+            throw new Error('관리자 비밀번호가 맞지 않습니다');
+          }
+          doc.revision = data;
+          doc.categories = next;
+          doc.updatedAt = formatNow();
+        } else {
+          applyLocalWikiRevision(doc, { categories: next, editSummary: official ? '정식 수출 승인' : '공식 태그 해제' }, getCurrentEditorName(), formatNow());
+        }
+        saveState();
       }
 
       // ==================== POLL ====================
@@ -2195,7 +2506,7 @@
 
         const q = (document.getElementById('boardSearchInput').value || '').trim().toLowerCase();
         let posts = state.posts.filter((p) => {
-          const matchCat = currentBoardCategory === '전체' || p.category === currentBoardCategory;
+          const matchCat = p.pinned || currentBoardCategory === '전체' || p.category === currentBoardCategory;
           const matchQ = !q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q) || p.author.toLowerCase().includes(q);
           return matchCat && matchQ;
         });
@@ -2207,6 +2518,9 @@
         } else if (currentBoardSort === 'comments') {
           posts.sort((a, b) => countAllComments(b) - countAllComments(a));
         }
+        // 공지는 항상 맨 위 (공지끼리는 최신순)
+        const pinnedPosts = posts.filter((p) => p.pinned).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+        posts = pinnedPosts.concat(posts.filter((p) => !p.pinned));
 
         const listEl = document.getElementById('boardPostList');
         if (posts.length === 0) {
@@ -2222,11 +2536,12 @@
             const cCount = countAllComments(post);
             const hasImg = isSafeImageSrc(post.image);
             return `
-              <div class="rounded-2xl p-4 sm:p-5 bg-white dark:bg-obsidian-900 border border-parchment-200 dark:border-obsidian-700 hover:border-brass-500/60 shadow-sm transition-all flex items-start justify-between gap-4">
+              <div class="rounded-2xl p-4 sm:p-5 ${post.pinned ? 'bg-brass-500/10 border-brass-500/50' : 'bg-white dark:bg-obsidian-900 border-parchment-200 dark:border-obsidian-700'} border hover:border-brass-500/60 shadow-sm transition-all flex items-start justify-between gap-4">
                 <div class="flex items-start gap-3.5 min-w-0 flex-1 cursor-pointer" data-open-post="${post.id}">
                   ${hasImg ? `<img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover shrink-0 border border-brass-500/30" />` : ''}
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2 mb-1">
+                      ${post.pinned ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-brass-500 text-obsidian-950 inline-flex items-center gap-1"><i data-lucide="pin" class="w-3 h-3"></i>공지</span>' : ''}
                       <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">${escapeHtml(post.category)}</span>
                       ${post.poll ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-300">투표</span>' : ''}
                       <span class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(post.author)}</span>
@@ -2318,6 +2633,7 @@
         document.getElementById('boardDetailArticle').innerHTML = `
           <div class="space-y-3 border-b border-parchment-200 dark:border-obsidian-700 pb-4">
             <div class="flex flex-wrap items-center gap-2">
+              ${post.pinned ? '<span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-brass-500 text-obsidian-950 inline-flex items-center gap-1"><i data-lucide="pin" class="w-3 h-3"></i>공지</span>' : ''}
               <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-brass-500/15 text-brass-600 dark:text-brass-300">${escapeHtml(post.category)}</span>
               <span class="text-xs font-semibold text-slate-700 dark:text-parchment-200">${escapeHtml(post.author)}</span>
               <span class="text-xs text-slate-400">· ${escapeHtml(post.createdAt)}</span>
@@ -2327,11 +2643,12 @@
           ${hasImg ? `<div class="rounded-xl overflow-hidden border border-parchment-200 dark:border-obsidian-700 bg-obsidian-950/30 flex justify-center"><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" class="max-h-96 w-full object-contain" /></div>` : ''}
           <div class="text-sm sm:text-[15px] leading-relaxed whitespace-pre-line text-slate-700 dark:text-parchment-100">${escapeHtml(post.body)}</div>
           ${renderPollHtml(post)}
-          <div class="pt-4 border-t border-parchment-200 dark:border-obsidian-700 flex items-center justify-center">
+          <div class="pt-4 border-t border-parchment-200 dark:border-obsidian-700 flex flex-wrap items-center justify-center gap-2">
             <button type="button" data-toggle-post-like="${post.id}" class="px-5 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border transition-all ${liked ? 'bg-rose-500 text-white border-rose-500 shadow-lg shadow-rose-500/25' : 'bg-parchment-50 dark:bg-obsidian-850 border-parchment-200 dark:border-obsidian-700 hover:border-rose-400 text-slate-700 dark:text-parchment-100'}">
               <i data-lucide="heart" class="w-4 h-4 ${liked ? 'fill-current' : ''}"></i>
               <span>좋아요 ${post.likes}</span>
             </button>
+            ${isAdmin() ? `<button type="button" data-toggle-pin="${post.id}" class="px-4 py-2.5 rounded-2xl text-sm font-bold flex items-center gap-2 border border-brass-500/60 text-brass-700 dark:text-brass-300 hover:bg-brass-500/15 transition-colors"><i data-lucide="${post.pinned ? 'pin-off' : 'pin'}" class="w-4 h-4"></i><span>${post.pinned ? '공지 해제' : '공지로 고정'}</span></button>` : ''}
           </div>
         `;
 
@@ -2487,6 +2804,7 @@
 
       function openWikiById(wikiId) {
         currentWikiId = wikiId;
+        wikiShowFront = false;
         wikiEditingMode = false;
         switchTab('wiki');
       }
@@ -2528,6 +2846,8 @@
         document.getElementById('newPostImageFile').value = '';
         document.getElementById('newPostImageUrl').value = '';
         syncPostImagePreview('');
+        document.getElementById('newPostPinCheckbox').checked = false;
+        syncAdminUI();
         document.getElementById('newPostPollToggle').checked = false;
         document.getElementById('newPostPollFields').classList.add('hidden');
         document.getElementById('newPostPollQuestion').value = '';
@@ -2669,13 +2989,21 @@
       document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (btn.dataset.navTab === 'board') currentPostId = null;
+          if (btn.dataset.navTab === 'wiki') { wikiShowFront = true; wikiEditingMode = false; }
           switchTab(btn.dataset.navTab);
         });
       });
 
       document.getElementById('brandHomeBtn').addEventListener('click', () => switchTab('home'));
       document.getElementById('homeGoBoardBtn').addEventListener('click', () => { currentPostId = null; switchTab('board'); });
-      document.getElementById('homeGoWikiBtn').addEventListener('click', () => switchTab('wiki'));
+      document.getElementById('homeGoWikiBtn').addEventListener('click', () => { wikiShowFront = true; wikiEditingMode = false; switchTab('wiki'); });
+      document.getElementById('wikiRandomBtn').addEventListener('click', () => {
+        if (state.wikis.length === 0) { showToast('아직 등록된 상품이 없습니다.'); return; }
+        const pick = state.wikis[Math.floor(Math.random() * state.wikis.length)];
+        wikiShowFront = false;
+        currentWikiId = pick.id;
+        renderWikiSidebarAndDoc();
+      });
       document.getElementById('heroNewWikiBtn').addEventListener('click', () => { switchTab('wiki'); openWikiEditor(null, ''); });
       document.getElementById('heroNewPostBtn').addEventListener('click', openNewPostModal);
       document.getElementById('wikiEmptyCreateBtn').addEventListener('click', () => openWikiEditor(null, ''));
@@ -2858,7 +3186,21 @@
 
         const editor = getCurrentEditorName();
         const now = formatNow();
-        const categories = cats.length ? cats : ['기타'];
+        // 공식 태그는 주머니쥐(관리자)만: 일반 판매자는 기존 상태를 그대로 유지
+        const editingDoc = wikiEditingDocId ? state.wikis.find((w) => w.id === wikiEditingDocId) : null;
+        const wasOfficial = isOfficial(editingDoc);
+        const wantOfficial = isAdmin() ? cats.includes('공식') : wasOfficial;
+        if (!isAdmin() && cats.includes('공식') && !wasOfficial) {
+          showToast('공식 태그는 주머니쥐만 달 수 있어요. 독자 창작으로 저장합니다.');
+        }
+        let baseCats = cats.filter((c) => c !== '공식');
+        if (baseCats.length === 0) baseCats = ['독자 창작'];
+        if (wasOfficial && !baseCats.includes('공식')) baseCats.unshift('공식'); // 서버에 보낼 값은 현재 상태 유지
+        if (!wasOfficial) {
+          baseCats = baseCats.filter((c) => c !== '공식');
+          if (!baseCats.includes('독자 창작')) baseCats.unshift('독자 창작');
+        }
+        const categories = baseCats;
         const saveBtn = document.getElementById('wikiSaveBtn');
         wikiSaving = true;
         saveBtn.classList.add('opacity-60');
@@ -2906,7 +3248,16 @@
             currentWikiId = newDoc.id;
             showToast(`새 위키 문서 "${title}"를 만들었습니다!`);
           }
+          const savedDoc = state.wikis.find((w) => w.id === currentWikiId);
+          if (isAdmin() && savedDoc && wantOfficial !== isOfficial(savedDoc)) {
+            try {
+              await setOfficial(savedDoc, wantOfficial);
+            } catch (err) {
+              reportWriteError(err, '문서는 저장했지만 공식 태그는 바꾸지 못했습니다.');
+            }
+          }
           wikiEditingMode = false;
+          wikiShowFront = false;
           saveState();
           renderWikiSidebarAndDoc();
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3069,6 +3420,13 @@
 
         state.posts.unshift(newPost);
         state.likedPosts[newPost.id] = true;
+        if (isAdmin() && document.getElementById('newPostPinCheckbox').checked) {
+          try {
+            await setPinned(newPost, true);
+          } catch (err) {
+            reportWriteError(err, '글은 올렸지만 공지 고정은 하지 못했습니다.');
+          }
+        }
         saveState();
         document.getElementById('newPostModal').classList.add('hidden');
         stageActiveIdx = 0;
@@ -3082,7 +3440,31 @@
       });
 
       // Profile Modal
+      document.getElementById('adminLoginBtn').addEventListener('click', async () => {
+        const input = document.getElementById('adminCodeInput');
+        try {
+          const ok = await adminLogin(input.value);
+          if (!ok) { showToast('관리자 비밀번호가 맞지 않습니다.', true); return; }
+          input.value = '';
+          syncAdminUI();
+          rerenderCurrent();
+          showToast('관리자 모드를 켰습니다.');
+        } catch (err) {
+          reportWriteError(err, '확인하지 못했습니다. 공지 기능 SQL을 실행했는지 확인해주세요.');
+        }
+      });
+      document.getElementById('adminCodeInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('adminLoginBtn').click();
+      });
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        adminLogout();
+        syncAdminUI();
+        rerenderCurrent();
+        showToast('관리자 모드를 껐습니다.');
+      });
+
       document.getElementById('openProfileModalBtn').addEventListener('click', () => {
+        syncAdminUI();
         document.getElementById('profileNicknameInput').value = state.user.nickname || '';
         syncProfileModalUI();
         document.getElementById('profileModal').classList.remove('hidden');
@@ -3170,6 +3552,60 @@
           return;
         }
 
+        if (e.target.closest('[data-wiki-front]')) {
+          wikiShowFront = true;
+          wikiEditingMode = false;
+          renderWikiSidebarAndDoc();
+          return;
+        }
+
+        const newTplBtn = e.target.closest('[data-new-wiki-template]');
+        if (newTplBtn) {
+          openWikiEditor(null, '', newTplBtn.dataset.newWikiTemplate);
+          return;
+        }
+
+        const insTplBtn = e.target.closest('[data-insert-template]');
+        if (insTplBtn) {
+          const ta = document.getElementById('wikiEditBodyInput');
+          const tpl = WIKI_TEMPLATES[insTplBtn.dataset.insertTemplate];
+          const cur = ta.value.trim();
+          const isUntouched = !cur || Object.values(WIKI_TEMPLATES).some((t) => t.trim() === cur);
+          if (isUntouched) {
+            ta.value = tpl;
+          } else {
+            ta.value = ta.value.replace(/\s*$/, '') + '\n\n' + tpl;
+            showToast('이미 쓴 내용이 있어서 양식을 맨 아래에 붙였습니다.');
+          }
+          if (wikiPreviewVisible) updateWikiPreviewLayout();
+          return;
+        }
+
+        const pinBtn = e.target.closest('[data-toggle-pin]');
+        if (pinBtn) {
+          const post = state.posts.find((p) => p.id === pinBtn.dataset.togglePin);
+          if (post) {
+            const next = !post.pinned;
+            setPinned(post, next).then(() => {
+              renderBoardDetail();
+              showToast(next ? '공지로 고정했습니다.' : '공지를 해제했습니다.');
+            }).catch((err) => reportWriteError(err, err && err.message ? err.message : '공지 설정을 바꾸지 못했습니다.'));
+          }
+          return;
+        }
+
+        const addCatBtn = e.target.closest('[data-add-cat]');
+        if (addCatBtn) {
+          const input = document.getElementById('wikiEditCategoryInput');
+          const list = input.value.split(',').map((x) => x.trim()).filter(Boolean);
+          const cat = addCatBtn.dataset.addCat;
+          const other = cat === '공식' ? '독자 창작' : '공식';
+          const next = list.filter((x) => x !== other);
+          if (!next.includes(cat)) next.unshift(cat);
+          input.value = next.join(', ');
+          return;
+        }
+
         const pollBtn = e.target.closest('[data-poll-vote]');
         if (pollBtn) {
           castVote(pollBtn.dataset.pollPost, Number(pollBtn.dataset.pollVote));
@@ -3223,6 +3659,7 @@
 
         const selectWikiEl = e.target.closest('[data-select-wiki]');
         if (selectWikiEl) {
+          wikiShowFront = false;
           currentWikiId = selectWikiEl.dataset.selectWiki;
           wikiEditingMode = false;
           renderWikiSidebarAndDoc();
@@ -3365,6 +3802,46 @@
         if (e.key === 'ArrowLeft') document.getElementById('stagePrevBtn').click();
         if (e.key === 'ArrowRight') document.getElementById('stageNextBtn').click();
       });
+
+      // ==================== 첫 방문 환영 팝업 ====================
+      // 닫으면 이번 방문 동안은 안 뜨고, '오늘 하루 보지 않기'를 체크하면 오늘 자정까지 안 뜹니다.
+      const WELCOME_KEY = 'ooparts_welcome_hide_until';
+      function shouldShowWelcome() {
+        try {
+          if (sessionStorage.getItem('ooparts_welcome_closed')) return false;
+          const until = Number(localStorage.getItem(WELCOME_KEY) || 0);
+          return Date.now() >= until;
+        } catch (e) { return true; }
+      }
+      function closeWelcome() {
+        try {
+          sessionStorage.setItem('ooparts_welcome_closed', '1');
+          if (document.getElementById('welcomeHideToday').checked) {
+            const t = new Date();
+            t.setHours(24, 0, 0, 0); // 오늘 자정
+            localStorage.setItem(WELCOME_KEY, String(t.getTime()));
+          }
+        } catch (e) {}
+        document.getElementById('welcomeModal').classList.add('hidden');
+      }
+      document.getElementById('welcomeGuideBtn').addEventListener('click', () => {
+        closeWelcome();
+        wikiShowFront = true;
+        wikiEditingMode = false;
+        switchTab('wiki');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('welcomeBrowseBtn').addEventListener('click', closeWelcome);
+      document.getElementById('welcomeModal').addEventListener('mousedown', (e) => {
+        if (e.target.id === 'welcomeModal') closeWelcome();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !document.getElementById('welcomeModal').classList.contains('hidden')) closeWelcome();
+      });
+      if (shouldShowWelcome()) {
+        document.getElementById('welcomeModal').classList.remove('hidden');
+        refreshIcons();
+      }
 
       // Init
       applyTheme();
